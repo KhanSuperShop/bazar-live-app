@@ -1,7 +1,7 @@
 (function () {
-    const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co';
+   const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
-
+    
     async function initOfferManager() {
         try {
             const response = await fetch(`${SUPABASE_URL}/rest/v1/shop_settings?select=offer_active,offer_end_time&limit=1`, {
@@ -12,24 +12,22 @@
             });
 
             const result = await response.json();
-            if (!result || result.length === 0) return;
+            if (!Array.isArray(result) || result.length === 0) return;
 
-            const settings = result;
+            // অ্যারের প্রথম রো (row) বের করা
+            const settings = result.shift();
 
-            // ব্যানার এবং টাইমার লোড হওয়া পর্যন্ত অপেক্ষা করা
             const checkInterval = setInterval(() => {
                 const banner = document.getElementById('promo-offer-card');
                 const timerEl = document.getElementById('offer-countdown-timer');
 
                 if (banner) {
-                    // যদি offer_active বন্ধ (false) থাকে, তবে পুরো ব্যানারটি হাইড করে দেবে
                     if (!settings.offer_active) {
                         banner.style.setProperty('display', 'none', 'important');
                         clearInterval(checkInterval);
                         return;
                     }
 
-                    // চালু থাকলে ব্যানার দেখাবে এবং টাইমার আপডেট করবে
                     banner.style.setProperty('display', 'flex', 'important');
 
                     if (timerEl && settings.offer_end_time) {
@@ -45,7 +43,6 @@
     }
 
     function startCustomCountdown(banner, timerEl, endTime) {
-        // প্রতি ১০০ মিলিসেকেন্ডে আপডেট করবে যাতে মূল কোডের টাইমার একে ওভাররাইড করতে না পারে
         setInterval(() => {
             const now = new Date().getTime();
             const distance = endTime - now;
