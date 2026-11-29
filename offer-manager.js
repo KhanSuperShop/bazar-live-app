@@ -83,3 +83,5 @@
             timerEl.innerHTML = `${String(hours).padStart(2, '0')}h : ${String(minutes).padStart(2, '0')}m : ${String(seconds).padStart(2, '0')}s<div style="font-size: 11px; font-weight: normal; margin-top: 4px; opacity: 0.9;">শেষ: ${formattedDate}</div>`;
         }, 100);
     }
+    initOfferManager();
+})();
