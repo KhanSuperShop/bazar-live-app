@@ -1,10 +1,10 @@
 (function () {
-    // ১. আপনার Supabase Project URL এবং Anon Key এখানে বসান (Supabase > Project Settings > API থেকে পাবেন)
     const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
-
+    
     async function initOfferManager() {
-        // লাল ব্যানারটি খুঁজে বের করা
+        console.log("Offer Manager চালু হয়েছে..."); // এটি কনসোলে দেখা গেলে বুঝবেন ফাইলটি কাজ করছে
+
         const allElements = document.querySelectorAll('div, section');
         let offerBanner = null;
 
@@ -14,10 +14,12 @@
             }
         });
 
-        if (!offerBanner) return;
+        if (!offerBanner) {
+            console.log("অফার ব্যানার খুঁজে পাওয়া যায়নি!");
+            return;
+        }
 
         try {
-            // সরাসরি REST API দিয়ে Supabase থেকে ডাটা আনা (কোনো লাইব্রেরির অপেক্ষা না করে)
             const response = await fetch(`${SUPABASE_URL}/rest/v1/shop_settings?select=offer_active,offer_end_time&limit=1`, {
                 headers: {
                     'apikey': SUPABASE_ANON_KEY,
@@ -26,17 +28,19 @@
             });
 
             const result = await response.json();
+            console.log("Supabase ডাটা:", result);
+
             if (!result || result.length === 0) return;
 
-            const settings = result[0];
+            const settings = result[0]; // এখানে [0] যুক্ত করা হয়েছে
 
-            // ২. যদি offer_active বন্ধ (false) থাকে, তবে ব্যানার হাইড হবে
+            // যদি offer_active বন্ধ (false) থাকে, তবে ব্যানার হাইড হবে
             if (!settings.offer_active) {
                 offerBanner.style.setProperty('display', 'none', 'important');
                 return;
             }
 
-            // ৩. চালু থাকলে নতুন টাইমার সেট হবে
+            // চালু থাকলে নতুন টাইমার সেট হবে
             offerBanner.style.display = '';
             if (settings.offer_end_time) {
                 overrideTimer(offerBanner, new Date(settings.offer_end_time).getTime());
@@ -53,7 +57,6 @@
 
         if (!timerBox) return;
 
-        // পুরোনো টাইমারের সব interval বন্ধ করার চেষ্টা এবং নতুন টাইমার চালানো
         setInterval(() => {
             const now = new Date().getTime();
             const distance = endTime - now;
@@ -72,7 +75,6 @@
         }, 500);
     }
 
-    // পেজ লোড হওয়ার পর রান করবে
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initOfferManager);
     } else {
