@@ -1,10 +1,10 @@
 (function () {
-    const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co';
+   const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
 
     async function initOfferManager() {
         try {
-            const response = await fetch(`${SUPABASE_URL}/rest/v1/shop_settings?select=offer_active,offer_end_time,promo_banner_text&limit=1`, {
+            const response = await fetch(`${SUPABASE_URL}/rest/v1/shop_settings?select=offer_active,offer_end_time,promo_banner_text,promo_sub_text&limit=1`, {
                 headers: {
                     'apikey': SUPABASE_ANON_KEY,
                     'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
@@ -29,11 +29,20 @@
 
                     banner.style.setProperty('display', 'flex', 'important');
 
+                    // মূল শিরোনাম পরিবর্তন
                     if (settings.promo_banner_text) {
                         const titleEl = banner.querySelector('h2, h3, strong, .offer-title') || banner.children.item(0);
                         if (titleEl && !titleEl.contains(timerEl)) {
                             titleEl.textContent = settings.promo_banner_text;
                         }
+                    }
+
+                    // নিচের ছোট বিবরণ ("সীমিত সময়ের জন্য...") পরিবর্তন বা খালি থাকলে হাইড করা
+                    const subEl = Array.from(banner.querySelectorAll('p, div, span')).find(el =>
+                        el.children.length === 0 && el.textContent.includes('সীমিত সময়ের জন্য')
+                    );
+                    if (subEl && settings.promo_sub_text !== null) {
+                        subEl.textContent = settings.promo_sub_text;
                     }
 
                     if (timerEl && settings.offer_end_time) {
