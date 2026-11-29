@@ -75,3 +75,30 @@
 
     initOfferManager();
 })();
+    function overrideTimer(banner, endTime) {
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = endTime - now;
+
+            if (distance <= 0) {
+                banner.style.setProperty('display', 'none', 'important');
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)) + (days * 24);
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            const formattedTime = `${String(hours).padStart(2, '0')}h : ${String(minutes).padStart(2, '0')}m : ${String(seconds).padStart(2, '0')}s`;
+
+            // যে এলিমেন্টে "00h : 00m : 00s" ফরম্যাটের লেখা আছে, সরাসরি সেটিকে খুঁজে আপডেট করবে
+            const timeElement = Array.from(banner.querySelectorAll('*')).reverse().find(el =>
+                el.children.length === 0 && /\d{2}h\s*:\s*\d{2}m\s*:\s*\d{2}s/.test(el.textContent)
+            );
+
+            if (timeElement) {
+                timeElement.textContent = formattedTime;
+            }
+        }, 250);
+    }
