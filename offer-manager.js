@@ -57,7 +57,15 @@
         }
     }
 
-    function startCustomCountdown(banner, timerEl, endTime) {
+        function startCustomCountdown(banner, timerEl, endTime) {
+        // শেষ হওয়ার তারিখ বাংলা বা ইংরেজি ফরম্যাটে তৈরি করা
+        const endDateObj = new Date(endTime);
+        const formattedDate = endDateObj.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        }); // যেমন: 11 Dec 2026
+
         setInterval(() => {
             const now = new Date().getTime();
             const distance = endTime - now;
@@ -72,9 +80,6 @@
             const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-            timerEl.textContent = `${String(hours).padStart(2, '0')}h : ${String(minutes).padStart(2, '0')}m : ${String(seconds).padStart(2, '0')}s`;
+            timerEl.innerHTML = `${String(hours).padStart(2, '0')}h : ${String(minutes).padStart(2, '0')}m : ${String(seconds).padStart(2, '0')}s<div style="font-size: 11px; font-weight: normal; margin-top: 4px; opacity: 0.9;">শেষ: ${formattedDate}</div>`;
         }, 100);
     }
-
-    initOfferManager();
-})();
