@@ -2,6 +2,8 @@
     const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co'; 
     const SUPABASE_ANON_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
 
+    let activeCouponData = null;
+
     const waitCart = setInterval(async () => {
         const cartHeading = Array.from(document.querySelectorAll('h2, h3, div')).find(el =>
             el.children.length <= 1 && el.textContent.includes('বাজারের থলি (Cart)')
@@ -30,7 +32,7 @@
         const feedbackEl = document.getElementById('coupon-feedback');
         const availListEl = document.getElementById('available-coupons-list');
 
-        // ১. অ্যাডমিন প্যানেল থেকে চালু (Active) থাকা সব কুপন লোড করে কাস্টমারকে দেখানো
+        // ১. চালু থাকা কুপনগুলো দেখানো
         try {
             const activeRes = await fetch(`${SUPABASE_URL}/rest/v1/coupons?is_active=eq.true&select=*&order=id.desc`, {
                 headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
@@ -40,12 +42,11 @@
             if (Array.isArray(activeCoupons) && activeCoupons.length > 0) {
                 availListEl.innerHTML = activeCoupons.map(c => {
                     const discLabel = c.discount_type === 'percent' ? `${c.discount_value}% ছাড়` : `৳${c.discount_value} ছাড়`;
-                    return `<span class="clickable-coupon-tag" data-code="${c.code}" title="ক্লিক করে ব্যবহার করুন" style="background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer;">
+                    return `<span class="clickable-coupon-tag" data-code="${c.code}" style="background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer;">
                         🏷️ ${c.code} (${discLabel}, সর্বনিম্ন ৳${c.min_order})
                     </span>`;
                 }).join('');
 
-                // কাস্টমার ব্যাজে ক্লিক করলে কোডটি অটোমেটিক বক্সে বসে Apply হয়ে যাবে
                 availListEl.querySelectorAll('.clickable-coupon-tag').forEach(tag => {
                     tag.addEventListener('click', () => {
                         inputEl.value = tag.dataset.code;
@@ -53,11 +54,9 @@
                     });
                 });
             }
-        } catch (e) {
-            console.error("Coupon list load error:", e);
-        }
+        } catch (e) {}
 
-        // ২. Apply বাটনে ক্লিক করলে ছাড় হিসাব করা
+        // ২. কুপন Apply করা (ঠিকানার ঘরে হাত না দিয়েই)
         applyBtn.addEventListener('click', async () => {
             const code = inputEl.value.trim().toUpperCase();
             if (!code) return;
@@ -84,6 +83,7 @@
             const data = await res.json();
 
             if (!Array.isArray(data) || data.length === 0) {
+                activeCouponData = null;
                 feedbackEl.style.color = '#dc2626';
                 feedbackEl.textContent = '❌ ভুল বা মেয়াদোত্তীর্ণ কুপন কোড!';
                 return;
@@ -91,6 +91,7 @@
 
             const cp = data.shift();
             if (currentTotal < Number(cp.min_order)) {
+                activeCouponData = null;
                 feedbackEl.style.color = '#dc2626';
                 feedbackEl.textContent = `❌ এই কুপনের জন্য সর্বনিম্ন ৳${cp.min_order} টাকার বাজার করতে হবে!`;
                 return;
@@ -101,18 +102,52 @@
                 : Number(cp.discount_value);
 
             const finalPayable = Math.max(0, currentTotal - discountAmount);
+            activeCouponData = { code: cp.code, discount: discountAmount, finalPayable };
 
             feedbackEl.style.color = '#16a34a';
-            feedbackEl.innerHTML = `✅ কুপন সফল! ছাড়: ৳${discountAmount} | <span style="color:#dc2626; font-size:13px;">ফাইনাল বিল: ৳${finalPayable}</span>`;
+            feedbackEl.innerHTML = `✅ কুপন সফল! ছাড়: ৳${discountAmount} | <span style="color:#dc2626; font-size:13px;">নতুন পরিশোধযোগ্য: ৳${finalPayable}</span>`;
 
-            const addressInput = Array.from(document.querySelectorAll('textarea, input')).find(el =>
-                el.placeholder && (el.placeholder.includes('ঠিকানা') || el.placeholder.includes('গ্রাম'))
+            // নিচের সবুজ বক্সের "সর্বমোট পরিশোধযোগ্য" লেখাটিও আপডেট করে দেওয়া
+            const payableEl = Array.from(cartBox.querySelectorAll('div, p, b, strong, span')).find(el =>
+                el.children.length === 0 && el.textContent.includes('সর্বমোট পরিশোধযোগ্য:')
             );
-            if (addressInput) {
-                // আগের কোনো কুপন লেখা থাকলে তা আপডেট করা
-                const cleanAddr = addressInput.value.replace(/\[কুপন:.*?\]/g, '').trim();
-                addressInput.value = `${cleanAddr} [কুপন: ${cp.code}, ছাড়: ৳${discountAmount}, ফাইনাল বিল: ৳${finalPayable}]`.trim();
+            if (payableEl) {
+                payableEl.innerHTML = `সর্বমোট পরিশোধযোগ্য: <del style="color:#64748b;">৳${currentTotal}</del> <b style="color:#dc2626;">৳${finalPayable} টাকা</b>`;
             }
         });
+
+        // ৩. কাস্টমার "অর্ডার সম্পন্ন করুন" বাটনে ক্লিক করলে ডাটাবেজে ফাইনাল বিল আপডেট করা
+        const orderBtn = Array.from(document.querySelectorAll('button')).find(b =>
+            b.innerText && b.innerText.includes('অর্ডার সম্পন্ন করুন')
+        );
+        if (orderBtn) {
+            orderBtn.addEventListener('click', () => {
+                if (!activeCouponData) return;
+                const savedCoupon = { ...activeCouponData };
+                activeCouponData = null;
+
+                // অর্ডার ডাটাবেজে সেভ হওয়ার ১.৫ সেকেন্ড পর সর্বশেষ অর্ডারের মোট বিল আপডেট করা
+                setTimeout(async () => {
+                    const lastRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=id.desc&limit=1`, {
+                        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+                    });
+                    const lastOrders = await lastRes.json();
+                    if (Array.isArray(lastOrders) && lastOrders.length > 0) {
+                        const latest = lastOrders.shift();
+                        const patchBody = {};
+                        if ('total_amount' in latest) patchBody.total_amount = savedCoupon.finalPayable;
+                        if ('total' in latest) patchBody.total = savedCoupon.finalPayable;
+                        if ('grand_total' in latest) patchBody.grand_total = savedCoupon.finalPayable;
+                        if ('amount' in latest) patchBody.amount = savedCoupon.finalPayable;
+
+                        await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${latest.id}`, {
+                            method: 'PATCH',
+                            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+                            body: JSON.stringify(patchBody)
+                        });
+                    }
+                }, 1500);
+            });
+        }
     }, 500);
 })();
