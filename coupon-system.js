@@ -128,15 +128,15 @@
             feedbackEl.innerHTML = `✅ কুপন সফল! ছাড়: ৳${discountAmount} | <span style="color:#dc2626; font-size:13px;">নতুন পরিশোধযোগ্য: ৳${finalPayable}</span>`;
         });
 
-        // ২. শুধুমাত্র ছোট টেক্সট এলিমেন্টগুলো আপডেট করা (el.children.length <= 1 শর্তসহ)
+        // ২. ইনভয়েস পপ-আপের ভেতরের "সর্বমোট বিল:" লাইনটি খুঁজে আপডেট করা
         setInterval(() => {
             if (!activeCouponData) return;
 
             // সবুজ বক্সের "সর্বমোট পরিশোধযোগ্য" আপডেট
             const payableEl = Array.from(document.querySelectorAll('div, p, b, strong, span')).find(el =>
-                el.children.length <= 1 &&
-                el.offsetHeight < 80 &&
-                el.textContent.includes('সর্বমোট পরিশোধযোগ্য:') &&
+                el.children.length <= 2 &&
+                el.offsetHeight > 0 && el.offsetHeight < 60 &&
+                el.textContent.trim().startsWith('সর্বমোট পরিশোধযোগ্য:') &&
                 !el.dataset.couponUpdated
             );
             if (payableEl) {
@@ -144,19 +144,20 @@
                 payableEl.innerHTML = `সর্বমোট পরিশোধযোগ্য: <del style="color:#64748b;">৳${activeCouponData.originalTotal}</del> <b style="color:#dc2626;">৳${activeCouponData.finalPayable} টাকা</b>`;
             }
 
-            // ইনভয়েসের "সর্বমোট বিল:" আপডেট
+            // ইনভয়েস পপ-আপের "সর্বমোট বিল:" আপডেট
             const invoiceBillEl = Array.from(document.querySelectorAll('div, p, h3, h4, b, strong, span')).find(el =>
-                el.children.length <= 1 &&
-                el.offsetHeight < 80 &&
-                el.textContent.includes('সর্বমোট বিল:') &&
+                el.children.length <= 3 &&
+                el.offsetHeight > 0 && el.offsetHeight < 70 &&
+                el.textContent.trim().startsWith('সর্বমোট বিল:') &&
                 !el.dataset.invoiceCouponDone
             );
             if (invoiceBillEl) {
                 invoiceBillEl.dataset.invoiceCouponDone = 'true';
-                invoiceBillEl.innerHTML = `সর্বমোট বিল: <del style="font-size:13px; color:#64748b;">৳${activeCouponData.originalTotal}</del> ৳${activeCouponData.finalPayable} টাকা <div style="font-size:11px; color:#16a34a; font-weight:normal;">(কুপন ${activeCouponData.code} ছাড়: ৳${activeCouponData.discount})</div>`;
+                invoiceBillEl.innerHTML = `সর্বমোট বিল: <del style="font-size:13px; color:#64748b;">৳${activeCouponData.originalTotal}</del> ৳${activeCouponData.finalPayable} টাকা <div style="font-size:12px; color:#16a34a; font-weight:normal; margin-top:2px;">(কুপন ${activeCouponData.code} ছাড়: ৳${activeCouponData.discount})</div>`;
                 
-                setTimeout(() => { activeCouponData = null; }, 2000);
+                // কুপন ডাটা রিসেট করা যাতে পরের অর্ডারে প্রভাব না ফেলে
+                setTimeout(() => { activeCouponData = null; }, 1500);
             }
-        }, 250);
+        }, 200);
     }, 500);
 })();
