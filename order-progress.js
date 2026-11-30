@@ -55,26 +55,25 @@
     }
 
     setInterval(() => {
-        const orderHeaders = Array.from(document.querySelectorAll('div, span, b, strong, h4')).filter(el =>
-            el.children.length <= 2 &&
-            el.textContent.includes('অর্ডার #') &&
-            el.textContent.includes('(') &&
-            !el.dataset.progressAttached
+        // শুধুমাত্র সরাসরি "অর্ডার #" লেখা আছে এবং ভেতরে অন্য কোনো ট্যাগ নেই এমন ছোট এলিমেন্ট খুঁজে বের করা
+        const orderTitles = Array.from(document.querySelectorAll('span, b, strong, h4, div')).filter(el =>
+            el.children.length === 0 &&
+            el.textContent.trim().startsWith('অর্ডার #') &&
+            !el.dataset.progressDone
         );
 
-        orderHeaders.forEach(headerEl => {
-            // একবার বসানো হলে এই এলিমেন্টকে মার্ক করে রাখা যাতে আর কখনো ডাবল না হয়
-            headerEl.dataset.progressAttached = 'true';
+        orderTitles.forEach(titleEl => {
+            titleEl.dataset.progressDone = 'true';
 
-            const row = headerEl.parentElement;
-            if (!row || (row.nextElementSibling && row.nextElementSibling.classList.contains('custom-order-progress'))) return;
+            const headerRow = titleEl.parentElement;
+            if (!headerRow || (headerRow.nextElementSibling && headerRow.nextElementSibling.classList.contains('custom-order-progress'))) return;
 
-            const stepIdx = getStepIndex(headerEl.textContent);
+            const stepIdx = getStepIndex(titleEl.textContent);
             const wrapper = document.createElement('div');
             wrapper.className = 'custom-order-progress';
             wrapper.innerHTML = createProgressBarHTML(stepIdx);
 
-            row.insertAdjacentElement('afterend', wrapper);
+            headerRow.insertAdjacentElement('afterend', wrapper);
         });
     }, 400);
 })();
