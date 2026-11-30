@@ -1,71 +1,89 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>খান সুপার শপ - হোম পেজ</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+(function () {
+    const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co'; 
+    const SUPABASE_ANON_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
 
-    <!-- হেডার বা নেভিগেশন বার -->
-    <header>
-        <div class="class="logo"">খান সুপার শপ</div>
-    </header>
+    const waitCart = setInterval(() => {
+        // সরাসরি "বাজারের থলি (Cart)" হেডিংটি খুঁজে বের করা
+        const cartHeading = Array.from(document.querySelectorAll('h2, h3, div')).find(el =>
+            el.children.length <= 1 && el.textContent.includes('বাজারের থলি (Cart)')
+        );
+        if (!cartHeading || document.getElementById('custom-coupon-box')) return;
 
-    <main>
-        <!-- মেইন লেআউট বক্স শুরু (যা পণ্য এবং কার্টকে পাশাপাশি রাখবে) -->
-        <div class="main-layout">
+        clearInterval(waitCart);
 
-            <!-- বাম পাশের পণ্যের অংশ -->
-            <div class="products-container">
-                <h2>আমাদের পণ্যসমূহ</h2>
-                
-                <!-- সুপা-বেস থেকে প্রোডাক্ট লোড হওয়ার গ্রিড -->
-                <div id="product-container" class="product-grid">
-                    <p class="loading">পণ্য লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</p>
-                </div>
+        const couponBox = document.createElement('div');
+        couponBox.id = 'custom-coupon-box';
+        couponBox.style.cssText = 'margin: 10px 0; padding: 10px; background: #f5f3ff; border: 1px dashed #8b5cf6; border-radius: 8px;';
+        couponBox.innerHTML = `
+            <div style="font-size: 12px; font-weight: bold; color: #5b21b6; margin-bottom: 6px;">🎟️ প্রোমো কোড / কুপন আছে?</div>
+            <div style="display: flex; gap: 6px;">
+                <input type="text" id="user-coupon-input" placeholder="কোড লিখুন (যেমন: KHAN50)" style="flex: 1; padding: 7px 10px; border: 1px solid #c4b5fd; border-radius: 6px; font-size: 13px; text-transform: uppercase; color: #1e293b; min-width: 0;">
+                <button type="button" id="apply-coupon-btn" style="background: #7c3aed; color: #fff; border: none; padding: 0 12px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">Apply</button>
             </div>
+            <div id="coupon-feedback" style="font-size: 12px; margin-top: 6px; font-weight: bold;"></div>
+        `;
 
-            <!-- ডান পাশের কার্ট ও ডেলিভারি ফর্মের অংশ -->
-            <div class="cart-container">
-                <h2>বাজারের থলি (Cart)</h2>
-                <p id="cart-status">আপনার থলি খালি আছে। পণ্য যোগ করুন।</p>
-                
-                <div class="total-amount">
-                    <strong>সর্বমোট:</strong> <span id="total-price">০</span> টাকা
-                </div>
+        // বাজারের থলি হেডিংয়ের ঠিক নিচে (উপরে) বসানো
+        cartHeading.insertAdjacentElement('afterend', couponBox);
 
-                <h3>ডেলিভারি তথ্য</h3>
-                <form id="delivery-form">
-                    <label>আপনার নাম *</label>
-                    <input type="text" id="user-name" placeholder="যেমন: মো: রহিম" required>
+        const inputEl = document.getElementById('user-coupon-input');
+        const applyBtn = document.getElementById('apply-coupon-btn');
+        const feedbackEl = document.getElementById('coupon-feedback');
 
-                    <label>মোবাইল নাম্বার *</label>
-                    <input type="text" id="user-phone" placeholder="যেমন: 017XXXXXXXX" required>
+        applyBtn.addEventListener('click', async () => {
+            const code = inputEl.value.trim().toUpperCase();
+            if (!code) return;
 
-                    <label>পূর্ণাঙ্গ ঠিকানা *</label>
-                    <textarea id="user-address" placeholder="গ্রাম/রোড, থানা, জেলা উল্লেখ করুন" required></textarea>
-                    
-                    <button type="submit" class="submit-btn">অর্ডার সম্পন্ন করুন</button>
-                </form>
-            </div>
+            // কার্টের ভেতর থেকে "সর্বমোট:" টাকা বের করা
+            const cartBox = cartHeading.parentElement;
+            const totalEl = Array.from(cartBox.querySelectorAll('div, p, h3, h4, span')).find(el =>
+                el.textContent.includes('সর্বমোট:')
+            );
+            const match = totalEl ? totalEl.textContent.match(/(\d+)/) : null;
+            const currentTotal = match ? Number(match.shift()) : 0;
 
-        </div> <!-- মেইন লেআউট বক্স শেষ -->
-    </main>
+            if (currentTotal <= 0) {
+                feedbackEl.style.color = '#dc2626';
+                feedbackEl.textContent = '❌ আগে থলিতে (Cart) পণ্য যোগ করুন!';
+                return;
+            }
 
-    <!-- আপনার জাভাস্ক্রিপ্ট ফাইলগুলোর লিঙ্ক (নিশ্চিত করুন এগুলো নিচে আছে) -->
-    <script src="supabase.js"></script>
-    <script src="index.js"></script>
-    <!-- আপনার আগের স্ক্রিপ্টগুলো এখানে থাকবে, তার নিচে শুধু এটি যোগ করুন -->
-    <script src="search.js"></script>
-<script src="shop-branding.js"></script>
-<script src="order-edit.js"></script>
-<script src="live-shop-addon.js"></script>
-<script src="offer-timer.js"></script>
-<script src="offer-manager.js"></script>
-<script src="product-offer-dates.js"></script>
-<script src="order-progress.js"></script>
-<script src="coupon-system.js"></script>
-</body>
-</html>
+            feedbackEl.style.color = '#64748b';
+            feedbackEl.textContent = 'যাচাই করা হচ্ছে...';
+
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/coupons?code=eq.${code}&is_active=eq.true&limit=1`, {
+                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+            });
+            const data = await res.json();
+
+            if (!Array.isArray(data) || data.length === 0) {
+                feedbackEl.style.color = '#dc2626';
+                feedbackEl.textContent = '❌ ভুল বা মেয়াদোত্তীর্ণ কুপন কোড!';
+                return;
+            }
+
+            const cp = data.shift();
+            if (currentTotal < Number(cp.min_order)) {
+                feedbackEl.style.color = '#dc2626';
+                feedbackEl.textContent = `❌ এই কুপনের জন্য সর্বনিম্ন ৳${cp.min_order} টাকার বাজার করতে হবে!`;
+                return;
+            }
+
+            const discountAmount = cp.discount_type === 'percent'
+                ? Math.round((currentTotal * Number(cp.discount_value)) / 100)
+                : Number(cp.discount_value);
+
+            const finalPayable = Math.max(0, currentTotal - discountAmount);
+
+            feedbackEl.style.color = '#16a34a';
+            feedbackEl.innerHTML = `✅ কুপন সফল! ছাড়: ৳${discountAmount} | <span style="color:#dc2626; font-size:13px;">ফাইনাল বিল: ৳${finalPayable}</span>`;
+
+            const addressInput = Array.from(document.querySelectorAll('textarea, input')).find(el =>
+                el.placeholder && (el.placeholder.includes('ঠিকানা') || el.placeholder.includes('গ্রাম'))
+            );
+            if (addressInput && !addressInput.value.includes('[কুপন:')) {
+                addressInput.value = `${addressInput.value} [কুপন: ${cp.code}, ছাড়: ৳${discountAmount}, ফাইনাল বিল: ৳${finalPayable}]`.trim();
+            }
+        });
+    }, 500);
+})();
