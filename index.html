@@ -1,80 +1,70 @@
-(function () {
-    const STEPS = [
-        { label: 'অর্ডার নেওয়া হয়েছে', icon: '📝' },
-        { label: 'প্যাকিং চলছে', icon: '📦' },
-        { label: 'ডেলিভারির পথে', icon: '🚚' },
-        { label: 'সম্পন্ন', icon: '🎉' }
-    ];
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>খান সুপার শপ - হোম পেজ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-    function getStepIndex(text) {
-        if (text.includes('বাতিল') || text.toLowerCase().includes('cancel')) return -1;
-        if (text.includes('সম্পন্ন') || text.includes('ডেলিভারি হয়েছে') || text.toLowerCase().includes('deliver')) return 3;
-        if (text.includes('পথে') || text.includes('রওনা') || text.toLowerCase().includes('way') || text.toLowerCase().includes('ship')) return 2;
-        if (text.includes('প্যাকিং') || text.includes('নিশ্চিত') || text.includes('প্রস্তুত') || text.toLowerCase().includes('confirm') || text.toLowerCase().includes('pack')) return 1;
-        return 0;
-    }
+    <!-- হেডার বা নেভিগেশন বার -->
+    <header>
+        <div class="class="logo"">খান সুপার শপ</div>
+    </header>
 
-    function createProgressBarHTML(stepIdx) {
-        if (stepIdx === -1) {
-            return `<div style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:bold; text-align:center; margin:8px 0;">❌ এই অর্ডারটি বাতিল করা হয়েছে</div>`;
-        }
+    <main>
+        <!-- মেইন লেআউট বক্স শুরু (যা পণ্য এবং কার্টকে পাশাপাশি রাখবে) -->
+        <div class="main-layout">
 
-        const stepsHTML = STEPS.map((step, idx) => {
-            const isDone = idx <= stepIdx;
-            const isCurrent = idx === stepIdx;
-            const circleBg = isDone ? '#16a34a' : '#e2e8f0';
-            const circleColor = isDone ? '#ffffff' : '#64748b';
-            const textColor = isDone ? '#15803d' : '#94a3b8';
-            const fontWeight = isCurrent ? 'bold' : 'normal';
-            const ring = isCurrent ? 'box-shadow: 0 0 0 3px #bbf7d0;' : '';
-
-            return `
-                <div style="flex:1; display:flex; flex-direction:column; align-items:center; position:relative; z-index:2;">
-                    <div style="width:26px; height:26px; border-radius:50%; background:${circleBg}; color:${circleColor}; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; ${ring}">
-                        ${isDone ? (idx < stepIdx ? '✓' : step.icon) : (idx + 1)}
-                    </div>
-                    <div style="font-size:10px; color:${textColor}; font-weight:${fontWeight}; text-align:center; margin-top:4px; line-height:1.2;">
-                        ${step.label}
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        const progressPercent = (stepIdx / (STEPS.length - 1)) * 100;
-
-        return `
-            <div style="margin: 10px 0 12px 0; padding: 10px 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; position: relative;">
-                <div style="position: absolute; top: 22px; left: 12%; right: 12%; height: 3px; background: #e2e8f0; z-index: 1;">
-                    <div style="width: ${progressPercent}%; height: 100%; background: #16a34a; transition: width 0.3s;"></div>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                    ${stepsHTML}
+            <!-- বাম পাশের পণ্যের অংশ -->
+            <div class="products-container">
+                <h2>আমাদের পণ্যসমূহ</h2>
+                
+                <!-- সুপা-বেস থেকে প্রোডাক্ট লোড হওয়ার গ্রিড -->
+                <div id="product-container" class="product-grid">
+                    <p class="loading">পণ্য লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</p>
                 </div>
             </div>
-        `;
-    }
 
-    setInterval(() => {
-        const orderHeaders = Array.from(document.querySelectorAll('div, span, b, strong, h4')).filter(el =>
-            el.children.length <= 2 &&
-            el.textContent.includes('অর্ডার #') &&
-            el.textContent.includes('(') &&
-            !el.dataset.progressAttached
-        );
+            <!-- ডান পাশের কার্ট ও ডেলিভারি ফর্মের অংশ -->
+            <div class="cart-container">
+                <h2>বাজারের থলি (Cart)</h2>
+                <p id="cart-status">আপনার থলি খালি আছে। পণ্য যোগ করুন।</p>
+                
+                <div class="total-amount">
+                    <strong>সর্বমোট:</strong> <span id="total-price">০</span> টাকা
+                </div>
 
-        orderHeaders.forEach(headerEl => {
-            // একবার বসানো হলে এই এলিমেন্টকে মার্ক করে রাখা যাতে আর কখনো ডাবল না হয়
-            headerEl.dataset.progressAttached = 'true';
+                <h3>ডেলিভারি তথ্য</h3>
+                <form id="delivery-form">
+                    <label>আপনার নাম *</label>
+                    <input type="text" id="user-name" placeholder="যেমন: মো: রহিম" required>
 
-            const row = headerEl.parentElement;
-            if (!row || (row.nextElementSibling && row.nextElementSibling.classList.contains('custom-order-progress'))) return;
+                    <label>মোবাইল নাম্বার *</label>
+                    <input type="text" id="user-phone" placeholder="যেমন: 017XXXXXXXX" required>
 
-            const stepIdx = getStepIndex(headerEl.textContent);
-            const wrapper = document.createElement('div');
-            wrapper.className = 'custom-order-progress';
-            wrapper.innerHTML = createProgressBarHTML(stepIdx);
+                    <label>পূর্ণাঙ্গ ঠিকানা *</label>
+                    <textarea id="user-address" placeholder="গ্রাম/রোড, থানা, জেলা উল্লেখ করুন" required></textarea>
+                    
+                    <button type="submit" class="submit-btn">অর্ডার সম্পন্ন করুন</button>
+                </form>
+            </div>
 
-            row.insertAdjacentElement('afterend', wrapper);
-        });
-    }, 400);
-})();
+        </div> <!-- মেইন লেআউট বক্স শেষ -->
+    </main>
+
+    <!-- আপনার জাভাস্ক্রিপ্ট ফাইলগুলোর লিঙ্ক (নিশ্চিত করুন এগুলো নিচে আছে) -->
+    <script src="supabase.js"></script>
+    <script src="index.js"></script>
+    <!-- আপনার আগের স্ক্রিপ্টগুলো এখানে থাকবে, তার নিচে শুধু এটি যোগ করুন -->
+    <script src="search.js"></script>
+<script src="shop-branding.js"></script>
+<script src="order-edit.js"></script>
+<script src="live-shop-addon.js"></script>
+<script src="offer-timer.js"></script>
+<script src="offer-manager.js"></script>
+<script src="product-offer-dates.js"></script>
+<script src="order-progress.js"></script>
+</body>
+</html>
