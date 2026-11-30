@@ -54,8 +54,7 @@
         `;
     }
 
-    setInterval(() => {
-        // শুধুমাত্র সরাসরি "অর্ডার #" লেখা আছে এবং ভেতরে অন্য কোনো ট্যাগ নেই এমন ছোট এলিমেন্ট খুঁজে বের করা
+        setInterval(() => {
         const orderTitles = Array.from(document.querySelectorAll('span, b, strong, h4, div')).filter(el =>
             el.children.length === 0 &&
             el.textContent.trim().startsWith('অর্ডার #') &&
@@ -65,8 +64,12 @@
         orderTitles.forEach(titleEl => {
             titleEl.dataset.progressDone = 'true';
 
+            // প্যারেন্ট কার্ডের ভেতরে আগে থেকেই কোনো প্রগ্রেস বার বসানো থাকলে আর বসাবে না
+            const cardContainer = titleEl.closest('div[style*="border"], div[class*="order"]') || titleEl.parentElement?.parentElement;
+            if (!cardContainer || cardContainer.querySelector('.custom-order-progress')) return;
+
             const headerRow = titleEl.parentElement;
-            if (!headerRow || (headerRow.nextElementSibling && headerRow.nextElementSibling.classList.contains('custom-order-progress'))) return;
+            if (!headerRow) return;
 
             const stepIdx = getStepIndex(titleEl.textContent);
             const wrapper = document.createElement('div');
@@ -76,4 +79,3 @@
             headerRow.insertAdjacentElement('afterend', wrapper);
         });
     }, 400);
-})();
