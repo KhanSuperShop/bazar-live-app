@@ -1,5 +1,4 @@
 (function () {
-    // ৪টি ধাপের তালিকা
     const STEPS = [
         { label: 'অর্ডার নেওয়া হয়েছে', icon: '📝' },
         { label: 'প্যাকিং চলছে', icon: '📦' },
@@ -7,16 +6,14 @@
         { label: 'সম্পন্ন', icon: '🎉' }
     ];
 
-    // বর্তমান স্ট্যাটাস টেক্সট অনুযায়ী ধাপ (0 থেকে 3) নির্ধারণ
     function getStepIndex(text) {
         if (text.includes('বাতিল') || text.toLowerCase().includes('cancel')) return -1;
         if (text.includes('সম্পন্ন') || text.includes('ডেলিভারি হয়েছে') || text.toLowerCase().includes('deliver')) return 3;
         if (text.includes('পথে') || text.includes('রওনা') || text.toLowerCase().includes('way') || text.toLowerCase().includes('ship')) return 2;
         if (text.includes('প্যাকিং') || text.includes('নিশ্চিত') || text.includes('প্রস্তুত') || text.toLowerCase().includes('confirm') || text.toLowerCase().includes('pack')) return 1;
-        return 0; // ডিফল্ট: অপেক্ষমাণ / অর্ডার নেওয়া হয়েছে
+        return 0;
     }
 
-    // প্রগ্রেস বারের HTML তৈরি
     function createProgressBarHTML(stepIdx) {
         if (stepIdx === -1) {
             return `<div style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:bold; text-align:center; margin:8px 0;">❌ এই অর্ডারটি বাতিল করা হয়েছে</div>`;
@@ -43,7 +40,6 @@
             `;
         }).join('');
 
-        // সংযোগকারী সবুজ ও ধূসর লাইন
         const progressPercent = (stepIdx / (STEPS.length - 1)) * 100;
 
         return `
@@ -58,25 +54,27 @@
         `;
     }
 
-    // প্রতি আধা সেকেন্ডে চেক করবে "আপনার পূর্ববর্তী অর্ডারসমূহ" পপ-আপ খোলা আছে কি না
     setInterval(() => {
         const orderHeaders = Array.from(document.querySelectorAll('div, span, b, strong, h4')).filter(el =>
-            el.children.length <= 2 && el.textContent.includes('অর্ডার #') && el.textContent.includes('(')
+            el.children.length <= 2 &&
+            el.textContent.includes('অর্ডার #') &&
+            el.textContent.includes('(') &&
+            !el.dataset.progressAttached
         );
 
         orderHeaders.forEach(headerEl => {
-            const card = headerEl.closest('div[style*="border"], .order-card, div');
-            if (!card || card.querySelector('.custom-order-progress')) return;
+            // একবার বসানো হলে এই এলিমেন্টকে মার্ক করে রাখা যাতে আর কখনো ডাবল না হয়
+            headerEl.dataset.progressAttached = 'true';
 
-            // এই কার্ডের ভেতরে সত্যিকারের অর্ডার হেডার আছে কি না নিশ্চিত করা
-            if (headerEl.parentElement && !headerEl.parentElement.querySelector('.custom-order-progress')) {
-                const stepIdx = getStepIndex(headerEl.textContent);
-                const wrapper = document.createElement('div');
-                wrapper.className = 'custom-order-progress';
-                wrapper.innerHTML = createProgressBarHTML(stepIdx);
+            const row = headerEl.parentElement;
+            if (!row || (row.nextElementSibling && row.nextElementSibling.classList.contains('custom-order-progress'))) return;
 
-                headerEl.parentElement.insertAdjacentElement('afterend', wrapper);
-            }
+            const stepIdx = getStepIndex(headerEl.textContent);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'custom-order-progress';
+            wrapper.innerHTML = createProgressBarHTML(stepIdx);
+
+            row.insertAdjacentElement('afterend', wrapper);
         });
     }, 400);
 })();
