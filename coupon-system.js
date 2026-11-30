@@ -1,10 +1,10 @@
 (function () {
-   const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co'; 
-   const SUPABASE_ANON_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
+    const SUPABASE_URL = 'https://kuecacvhadqzywvkmauo.supabase.co'; 
+    const SUPABASE_ANON_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
 
     let activeCouponData = null;
 
-    // ১. ডাটাবেজে অর্ডার সেভ হওয়ার ঠিক আগমুহূর্তে আসল বিল পরিবর্তন করে দেওয়া
+    // ১. ডাটাবেজে অর্ডার সেভ হওয়ার সময় আসল বিল পরিবর্তন করা
     const originalFetch = window.fetch;
     window.fetch = async function (...args) {
         const [url, options] = args;
@@ -83,7 +83,7 @@
 
             const cartBox = cartHeading.parentElement;
             const totalEl = Array.from(cartBox.querySelectorAll('div, p, h3, h4, span')).find(el =>
-                el.textContent.includes('সর্বমোট:')
+                el.children.length <= 2 && el.textContent.includes('সর্বমোট:')
             );
             const match = totalEl ? totalEl.textContent.match(/(\d+)/) : null;
             const currentTotal = match ? Number(match.shift()) : 0;
@@ -128,28 +128,33 @@
             feedbackEl.innerHTML = `✅ কুপন সফল! ছাড়: ৳${discountAmount} | <span style="color:#dc2626; font-size:13px;">নতুন পরিশোধযোগ্য: ৳${finalPayable}</span>`;
         });
 
-        // ২. স্ক্রিনের "সর্বমোট পরিশোধযোগ্য" এবং ইনভয়েসের "সর্বমোট বিল" অটোমেটিক আপডেট রাখা
+        // ২. শুধুমাত্র ছোট টেক্সট এলিমেন্টগুলো আপডেট করা (el.children.length <= 1 শর্তসহ)
         setInterval(() => {
             if (!activeCouponData) return;
 
             // সবুজ বক্সের "সর্বমোট পরিশোধযোগ্য" আপডেট
             const payableEl = Array.from(document.querySelectorAll('div, p, b, strong, span')).find(el =>
-                el.textContent.includes('সর্বমোট পরিশোধযোগ্য:') && !el.dataset.couponUpdated
+                el.children.length <= 1 &&
+                el.offsetHeight < 80 &&
+                el.textContent.includes('সর্বমোট পরিশোধযোগ্য:') &&
+                !el.dataset.couponUpdated
             );
             if (payableEl) {
                 payableEl.dataset.couponUpdated = 'true';
                 payableEl.innerHTML = `সর্বমোট পরিশোধযোগ্য: <del style="color:#64748b;">৳${activeCouponData.originalTotal}</del> <b style="color:#dc2626;">৳${activeCouponData.finalPayable} টাকা</b>`;
             }
 
-            // অর্ডার রসিদের (Invoice) "সর্বমোট বিল" আপডেট
-            const invoiceBillEl = Array.from(document.querySelectorAll('div, p, h3, h4, b, strong')).find(el =>
-                el.textContent.includes('সর্বমোট বিল:') && !el.dataset.invoiceCouponDone
+            // ইনভয়েসের "সর্বমোট বিল:" আপডেট
+            const invoiceBillEl = Array.from(document.querySelectorAll('div, p, h3, h4, b, strong, span')).find(el =>
+                el.children.length <= 1 &&
+                el.offsetHeight < 80 &&
+                el.textContent.includes('সর্বমোট বিল:') &&
+                !el.dataset.invoiceCouponDone
             );
             if (invoiceBillEl) {
                 invoiceBillEl.dataset.invoiceCouponDone = 'true';
                 invoiceBillEl.innerHTML = `সর্বমোট বিল: <del style="font-size:13px; color:#64748b;">৳${activeCouponData.originalTotal}</del> ৳${activeCouponData.finalPayable} টাকা <div style="font-size:11px; color:#16a34a; font-weight:normal;">(কুপন ${activeCouponData.code} ছাড়: ৳${activeCouponData.discount})</div>`;
                 
-                // অর্ডার সম্পন্ন হওয়ার পর কুপন ডাটা রিসেট করা
                 setTimeout(() => { activeCouponData = null; }, 2000);
             }
         }, 250);
