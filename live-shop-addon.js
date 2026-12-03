@@ -213,3 +213,61 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLiveAddon);
   else initLiveAddon();
 })();
+// live-shop-addon.js এর একদম নিচে এই অংশটুকু যোগ করুন
+(function() {
+  function initStoreHeaderClock() {
+    // হেডারের বাটন বা ফোন নম্বরের কন্টেইনার খুঁজে বের করা
+    const headerContainer = document.querySelector('header') || document.body;
+    const clockBadge = document.createElement('div');
+    clockBadge.id = 'store-live-datetime';
+    clockBadge.style.cssText = `
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.75);
+      color: #ffd700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 6px;
+      font-family: Arial, sans-serif;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    `;
+
+    // "আমার অর্ডার" বাটনের ঠিক নিচে বসানোর চেষ্টা করবে
+    const myOrderBtn = Array.from(document.querySelectorAll('button, a')).find(el => el.innerText.includes('আমার অর্ডার'));
+    if (myOrderBtn && myOrderBtn.parentElement) {
+      myOrderBtn.parentElement.appendChild(document.createElement('br'));
+      myOrderBtn.parentElement.appendChild(clockBadge);
+    } else if (headerContainer) {
+      headerContainer.appendChild(clockBadge);
+    }
+
+    function tick() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-GB', {
+        weekday: 'long',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Dhaka'
+      });
+      const timeStr = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Dhaka'
+      });
+      clockBadge.innerText = `📅 ${dateStr} | ⏰ ${timeStr}`;
+    }
+
+    setInterval(tick, 1000);
+    tick();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStoreHeaderClock);
+  } else {
+    initStoreHeaderClock();
+  }
+})();
