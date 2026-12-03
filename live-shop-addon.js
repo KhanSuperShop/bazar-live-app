@@ -290,4 +290,240 @@ document.addEventListener('DOMContentLoaded', init);
 } else {
 init();
 }
+  // === নতুন ৪টি ই-কমার্স ফিচার শুরু ===
+  const featStyle = document.createElement('style');
+  featStyle.innerHTML = `
+    /* Share বাটন (QR বক্সের নিচে) */
+    #kssShareBtn {
+      margin-top: 4px;
+      background: #1f6391;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 9.5px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      display: block;
+    }
+    #kssShareBtn:hover { background: #144566; }
+
+    /* ফ্লোটিং WhatsApp ও কল বাটন (নিচের ডান কোণার আইকনের ঠিক উপরে) */
+    .kss-float-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999;
+    }
+    .kss-float-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+    .kss-float-btn:hover { transform: scale(1.1); }
+    .kss-wa-btn { background: #25D366; }
+    .kss-call-btn { background: #007bff; }
+
+    /* ফ্রি ডেলিভারি প্রোগ্রেস বার */
+    #kssFreeDelBox {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin: 8px 0;
+      font-size: 12px;
+      color: #333;
+    }
+    .kss-prog-bg {
+      width: 100%;
+      height: 7px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .kss-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f39c12, #27ae60);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+  `;
+  document.head.appendChild(featStyle);
+
+  // ১. ফ্লোটিং WhatsApp ও সরাসরি কল বাটন (+8801717888666)
+  function initFloatingContact() {
+    if (document.querySelector('.kss-float-wrap')) return;
+    const phone = '8801717888666';
+    const waText = encodeURIComponent('আসসালামু আলাইকুম, খান সুপার শপ থেকে কিছু পণ্য অর্ডার করতে চাই।');
+    const wrap = document.createElement('div');
+    wrap.className = 'kss-float-wrap';
+    wrap.innerHTML = `
+      <a href="https://wa.me{phone}?text=${waText}" target="_blank" class="kss-float-btn kss-wa-btn" title="WhatsApp-এ মেসেজ দিন">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.76.46 3.48 1.34 5l-1.42 5.18 5.31-1.39c1.47.8 3.12 1.22 4.77 1.22 5.52 0 10-4.48 10-10s-4.48-10-10-10zm5.82 14.13c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>
+      </a>
+      <a href="tel:+${phone}" class="kss-float-btn kss-call-btn" title="সরাসরি কল করুন">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </a>
+    `;
+    document.body.appendChild(wrap);
+  }
+
+  // ৪. এক ক্লিকে দোকানের লিংক শেয়ার বাটন (QR কোডের নিচে)
+  function initShareShopButton() {
+    const qrBox = document.querySelector('.kss-qr-box');
+    if (!qrBox || document.getElementById('kssShareBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'kssShareBtn';
+    btn.innerText = '🔗 Share Shop';
+    btn.onclick = async function() {
+      const shareData = {
+        title: 'খান সুপার শপ - Khan Super Shop',
+        text: 'ঘরে বসে তাজা বাজার ও গ্রোসারি অর্ডার করুন খান সুপার শপ থেকে:',
+        url: window.location.href.split('#')[0]
+      };
+      if (navigator.share) {
+        try { await navigator.share(shareData); } catch (e) {}
+      } else {
+        navigator.clipboard.writeText(shareData.url);
+        btn.innerText = '✅ Link Copied!';
+        setTimeout(() => { btn.innerText = '🔗 Share Shop'; }, 2000);
+      }
+    };
+    qrBox.appendChild(btn);
+  }
+  // ২. কাস্টমারের নাম, মোবাইল নম্বর ও ঠিকানা অটো-সেভ
+  function initAutoSaveCustomer() {
+    const inputs = Array.from(document.querySelectorAll('input[type="text"], input[type="tel"], input:not([type]), textarea'));
+    const nameInp = inputs.find(el => (el.placeholder || '').includes('Rahim') || (el.placeholder || '').includes('রহিম'));
+    const phoneInp = inputs.find(el => (el.placeholder || '').includes('017'));
+    const addrInp = inputs.find(el => el.tagName === 'TEXTAREA' || (el.placeholder || '').includes('ঠিকানা') || (el.placeholder || '').includes('Area') || (el.placeholder || '').includes('রোড'));
+
+    if (!nameInp || !phoneInp || !addrInp) return;
+
+    const saved = JSON.parse(localStorage.getItem('kss_customer_info') || 'null');
+    if (saved) {
+      if (saved.name && !nameInp.value) {
+        nameInp.value = saved.name;
+        nameInp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (saved.phone && !phoneInp.value) {
+        phoneInp.value = saved.phone;
+        phoneInp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (saved.address && !addrInp.value) {
+        addrInp.value = saved.address;
+        addrInp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    function saveNow() {
+      const data = {
+        name: nameInp.value.trim(),
+        phone: phoneInp.value.trim(),
+        address: addrInp.value.trim()
+      };
+      if (data.name || data.phone || data.address) {
+        localStorage.setItem('kss_customer_info', JSON.stringify(data));
+      }
+    }
+
+    [nameInp, phoneInp, addrInp].forEach(el => {
+      el.addEventListener('input', saveNow);
+      el.addEventListener('change', saveNow);
+    });
+
+    if (!document.getElementById('kssSavedBadge')) {
+      const badge = document.createElement('div');
+      badge.id = 'kssSavedBadge';
+      badge.style.cssText = 'font-size:11px; color:#0e6251; background:#e8f8f5; padding:4px 8px; border-radius:4px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border:1px solid #a3e4d7;';
+      badge.innerHTML = `
+        <span>💾 তথ্য অটো-সেভ চালু আছে</span>
+        <button type="button" id="kssClearInfo" style="background:none; border:none; color:#c0392b; font-size:11px; cursor:pointer; text-decoration:underline; padding:0;">মুছুন</button>
+      `;
+      nameInp.parentElement.insertBefore(badge, nameInp.previousElementSibling || nameInp);
+
+      document.getElementById('kssClearInfo').addEventListener('click', () => {
+        localStorage.removeItem('kss_customer_info');
+        nameInp.value = '';
+        phoneInp.value = '';
+        addrInp.value = '';
+        [nameInp, phoneInp, addrInp].forEach(el => el.dispatchEvent(new Event('input', { bubbles: true })));
+      });
+    }
+  }
+  // ৩. ফ্রি ডেলিভারি প্রোগ্রেস বার (৳১০০০ অর্ডারে ফ্রি)
+  function updateFreeDeliveryBar() {
+    const targetAmount = 1000;
+    const delNote = Array.from(document.querySelectorAll('div, p, span')).find(el =>
+      el.innerText && (el.innerText.includes('1000+') || el.innerText.includes('১০০০+'))
+    );
+    if (!delNote) return;
+
+    let barBox = document.getElementById('kssFreeDelBox');
+    if (!barBox) {
+      barBox = document.createElement('div');
+      barBox.id = 'kssFreeDelBox';
+      barBox.innerHTML = `<div id="kssFreeDelText"></div><div class="kss-prog-bg"><div id="kssFreeDelFill" class="kss-prog-fill"></div></div>`;
+      delNote.insertAdjacentElement('afterend', barBox);
+    }
+
+    // পেজের সর্বমোট (Total) টাকা খুঁজে বের করা
+    const totalEl = Array.from(document.querySelectorAll('div, p, span, strong')).find(el =>
+      el.innerText && (el.innerText.includes('Total:') || el.innerText.includes('সর্বমোট:'))
+    );
+    let currentTotal = 0;
+    if (totalEl) {
+      const bnToEn = totalEl.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+      const match = bnToEn.match(/(\d+(\.\d+)?)/);
+      if (match) currentTotal = parseFloat(match[1]) || 0;
+    }
+
+    const percent = Math.min(100, Math.round((currentTotal / targetAmount) * 100));
+    const remaining = Math.max(0, targetAmount - currentTotal);
+    const isEn = window.KSS_LANG_MODE === 'en';
+
+    const textEl = document.getElementById('kssFreeDelText');
+    const fillEl = document.getElementById('kssFreeDelFill');
+    if (fillEl) fillEl.style.width = percent + '%';
+
+    if (textEl) {
+      if (currentTotal >= targetAmount) {
+        textEl.innerHTML = isEn
+          ? `🎉 <strong>Congrats!</strong> You unlocked <strong>FREE Delivery!</strong>`
+          : `🎉 <strong>অভিনন্দন!</strong> আপনি <strong>ফ্রি ডেলিভারি</strong> পেয়েছেন!`;
+        barBox.style.background = '#e8f8f5';
+        barBox.style.borderColor = '#27ae60';
+      } else {
+        textEl.innerHTML = isEn
+          ? `🚚 Add <strong>৳${remaining}</strong> more for <strong>FREE Delivery!</strong>`
+          : `🚚 আর মাত্র <strong>৳${remaining}</strong> টাকার পণ্য নিলে <strong>ফ্রি ডেলিভারি!</strong>`;
+        barBox.style.background = '#fff8e1';
+        barBox.style.borderColor = '#ffe082';
+      }
+    }
+  }
+
+  // সবগুলো নতুন ফিচার চালু করা
+  setTimeout(() => {
+    initFloatingContact();
+    initShareShopButton();
+    initAutoSaveCustomer();
+    updateFreeDeliveryBar();
+  }, 800);
+
+  setInterval(updateFreeDeliveryBar, 1000);
+  // === নতুন ৪টি ই-কমার্স ফিচার শেষ ===
 })();
