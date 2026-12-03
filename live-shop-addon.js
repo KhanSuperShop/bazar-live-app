@@ -1,15 +1,15 @@
 (function() {
-  // ১. কাস্টম CSS স্টাইল (হেডার লেআউট, QR বক্স এবং ল্যাঙ্গুয়েজ বাটন)
   const customStyle = document.createElement('style');
   customStyle.innerHTML = `
     .kss-header-wrapper {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      max-width: 1150px !important;
+      max-width: 1200px !important;
       margin: 0 auto !important;
-      padding: 8px 15px !important;
+      padding: 10px 15px !important;
       gap: 15px !important;
+      flex-wrap: wrap !important;
     }
     .kss-qr-box {
       background: #ffffff;
@@ -21,8 +21,8 @@
       border: 2px solid #ffd700;
     }
     .kss-qr-box img {
-      width: 78px;
-      height: 78px;
+      width: 76px;
+      height: 76px;
       display: block;
       margin: 0 auto;
     }
@@ -34,20 +34,28 @@
       line-height: 1.1;
       font-family: Arial, sans-serif;
     }
-    .kss-header-right {
-      text-align: right !important;
+    .kss-header-center {
       flex: 1 !important;
+      text-align: center !important;
+      min-width: 220px;
     }
-    .kss-header-right * {
-      text-align: right !important;
+    .kss-header-center h1, .kss-header-center h2 {
+      margin: 0 0 4px 0 !important;
+      text-align: center !important;
     }
-    .kss-top-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      margin-top: 6px;
+    .kss-header-right {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
+      gap: 6px !important;
+      flex-shrink: 0;
+    }
+    .kss-btn-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-wrap: wrap !important;
+      justify-content: flex-end !important;
     }
     #store-live-datetime {
       display: inline-block;
@@ -64,7 +72,7 @@
       background: #ffd700;
       color: #111;
       border: none;
-      padding: 4px 12px;
+      padding: 5px 12px;
       border-radius: 20px;
       font-size: 12px;
       font-weight: bold;
@@ -74,61 +82,93 @@
     #kssLangBtn:hover {
       background: #ffea70;
     }
-    @media (max-width: 600px) {
+    @media (max-width: 768px) {
       .kss-header-wrapper {
-        padding: 6px 10px !important;
-        gap: 10px !important;
+        justify-content: center !important;
+        text-align: center !important;
       }
-      .kss-qr-box img {
-        width: 62px;
-        height: 62px;
+      .kss-header-right {
+        align-items: center !important;
+        width: 100%;
       }
-      .kss-qr-label {
-        font-size: 8px;
+      .kss-btn-row {
+        justify-content: center !important;
       }
     }
   `;
   document.head.appendChild(customStyle);
 
-  // ২. হেডারকে বাম (QR) ও ডান (লেখা) দুই ভাগে সাজানো
   function setupHeaderLayout() {
     const header = document.querySelector('header');
     if (!header || document.querySelector('.kss-header-wrapper')) return;
 
-    const shopUrl = 'https://khansupershop.github.io/bazar-live-app/';
+    const shopUrl = 'https://github.io';
     const qrApiUrl = `https://qrserver.com{encodeURIComponent(shopUrl)}`;
 
     const wrapper = document.createElement('div');
     wrapper.className = 'kss-header-wrapper';
 
+    // বাম পাশ: QR Code
     const qrBox = document.createElement('div');
     qrBox.className = 'kss-qr-box';
     qrBox.innerHTML = `
-      <img src="${qrApiUrl}" alt="Shop QR Code">
+      <img src="${qrApiUrl}" alt="Khan Super Shop QR">
       <div class="kss-qr-label">Scan Shop Link</div>
     `;
 
+    // মাঝখান: দোকানের নাম ও ঠিকানা
+    const centerBox = document.createElement('div');
+    centerBox.className = 'kss-header-center';
+
+    // ডান পাশ: ঘড়ি, স্ট্যাটাস ও বাটনসমূহ
     const rightBox = document.createElement('div');
     rightBox.className = 'kss-header-right';
 
-    while (header.firstChild) {
-      rightBox.appendChild(header.firstChild);
-    }
+    const clockEl = document.createElement('div');
+    clockEl.id = 'store-live-datetime';
+    clockEl.innerText = 'Loading...';
+    rightBox.appendChild(clockEl);
 
-    // লাইভ ঘড়ি ও ভাষা পরিবর্তনের বাটন যুক্ত করা
-    const controlsBar = document.createElement('div');
-    controlsBar.className = 'kss-top-controls';
-    controlsBar.innerHTML = `
-      <span id="store-live-datetime">Loading...</span>
-      <button type="button" id="kssLangBtn">🌐 English</button>
-    `;
-    rightBox.appendChild(controlsBar);
+    const btnRow = document.createElement('div');
+    btnRow.className = 'kss-btn-row';
 
+    // মূল হেডারের এলিমেন্টগুলোকে গুছিয়ে মাঝখানে ও ডানে ভাগ করে দেওয়া
+    const children = Array.from(header.children);
+    children.forEach(el => {
+      const txt = el.innerText || '';
+      if (el.tagName === 'H1' || el.tagName === 'H2' || txt.includes('Amtola') || txt.includes('01717')) {
+        centerBox.appendChild(el);
+      } else {
+        // বাটন ও স্ট্যাটাস ব্যাজগুলো ডান পাশে যাবে
+        const buttons = el.querySelectorAll('button, a');
+        if (buttons.length > 0) {
+          buttons.forEach(b => btnRow.appendChild(b));
+          // যদি স্ট্যাটাস টেক্সট আলাদা থাকে সেটিও ডানে নেওয়া
+          Array.from(el.childNodes).forEach(n => {
+            if (n.nodeType === 1 && n.tagName !== 'BUTTON' && n.tagName !== 'A') {
+              rightBox.appendChild(n);
+            }
+          });
+        } else {
+          rightBox.appendChild(el);
+        }
+      }
+    });
+
+    const langBtn = document.createElement('button');
+    langBtn.type = 'button';
+    langBtn.id = 'kssLangBtn';
+    langBtn.innerText = '🌐 English';
+    btnRow.appendChild(langBtn);
+
+    rightBox.appendChild(btnRow);
+
+    header.innerHTML = '';
     wrapper.appendChild(qrBox);
+    wrapper.appendChild(centerBox);
     wrapper.appendChild(rightBox);
     header.appendChild(wrapper);
   }
-  // ৩. ওয়েবসাইটের স্থির লেখাগুলোর বাংলা-ইংরেজি ডিকশনারি (পণ্যের নাম স্পর্শ করবে না)
   const DICTIONARY = [
     ["খান সুপার শপ", "Khan Super Shop"],
     ["ডার্ক মোড", "Dark Mode"],
@@ -162,7 +202,9 @@
     ["সর্বনিম্ন", "Min"],
     ["ছাড়", "OFF"],
     ["ডেলিভারি চার্জ:", "Delivery Charge:"],
-    ["অর্ডারে ফ্রি!", "Free on orders!"]
+    ["অর্ডারে ফ্রি!", "Free on orders!"],
+    ["স্পেশাল ক্যাম্পেইন", "Special Campaign"],
+    ["পছন্দের বাজার", "Shop your favorite groceries"]
   ];
 
   const PLACEHOLDER_DICT = [
@@ -175,7 +217,6 @@
 
   let currentLang = localStorage.getItem('kss_lang') || 'bn';
 
-  // শুধুমাত্র নির্দিষ্ট টেক্সট ও প্লেসহোল্ডার অনুবাদ করবে, প্রোডাক্ট টাইটেল বা দাম পরিবর্তন করবে না
   function applyLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('kss_lang', lang);
@@ -185,7 +226,6 @@
       btn.innerText = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
     }
 
-    // প্লেসহোল্ডার পরিবর্তন
     document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
       const ph = el.getAttribute('placeholder');
       PLACEHOLDER_DICT.forEach(([bn, en]) => {
@@ -197,13 +237,11 @@
       });
     });
 
-    // পেজের সাধারণ টেক্সট নোড পরিবর্তন (প্রোডাক্টের নামের এলিমেন্ট বাদ দিয়ে)
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       if (!parent) continue;
-      // প্রোডাক্ট কার্ডের টাইটেল বা স্ক্রিপ্ট ট্যাগ এড়িয়ে যাবে
       if (parent.closest('script, style, .product-title, .prod-title, [data-product-name]')) continue;
 
       let text = node.nodeValue;
@@ -223,7 +261,7 @@
       }
     }
   }
-  // ৪. লাইভ ইংরেজি তারিখ ও সময়
+
   function startHeaderClock() {
     function tick() {
       const clockEl = document.getElementById('store-live-datetime');
@@ -249,7 +287,6 @@
     tick();
   }
 
-  // ৫. সবকিছু চালু করা ও বাটন ইভেন্ট সেট করা
   function initAll() {
     setupHeaderLayout();
     startHeaderClock();
@@ -262,12 +299,10 @@
       });
     }
 
-    // আগে থেকে ইংরেজি সিলেক্ট করা থাকলে পেজ লোড হওয়ার পর অনুবাদ করবে
     if (currentLang === 'en') {
       setTimeout(() => applyLanguage('en'), 600);
     }
 
-    // ডাইনামিকভাবে নতুন কোনো মেসেজ বা কার্ট আপডেট হলে সেটিকেও বর্তমান ভাষায় রাখবে
     let debounceTimer;
     const observer = new MutationObserver(() => {
       if (currentLang === 'en') {
