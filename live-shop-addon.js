@@ -546,4 +546,15 @@ init();
 
   setInterval(updateFreeDeliveryBar, 1000);
   // === নতুন ৪টি ই-কমার্স ফিচার শেষ ===
+    // ডেলিভারি চার্জ ও কার্টের লেখা যেন কখনোই না লাফায় (তাৎক্ষণিক স্থির অনুবাদ)
+  const instantCartObserver = new MutationObserver(() => {
+    if (window.KSS_LANG_MODE === 'en') {
+      enforceLanguage();
+    }
+  });
+  instantCartObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
 })();
