@@ -445,6 +445,18 @@
   }
 
   function startClockAndSync() {
+    let isUpdating = false;
+
+    function safeRun() {
+      if (isUpdating) return;
+      isUpdating = true;
+      try {
+        if (window.KSS_LANG_MODE === 'en') enforceLanguage();
+        updateFreeDeliveryBar();
+      } finally {
+        setTimeout(() => { isUpdating = false; }, 100);
+      }
+    }
     setInterval(() => {
       const clockEl = document.getElementById('store-live-datetime');
       if (clockEl) {
@@ -455,17 +467,14 @@
       }
     }, 1000);
 
-    // অবজারভার ডিবাউন্স করে চালানো (যাতে লেখা না লাফায় এবং স্থির থাকে)
     let langTimer;
-    new MutationObserver(() => {
+    const observer = new MutationObserver(() => {
+      if (isUpdating) return;
       clearTimeout(langTimer);
-      langTimer = setTimeout(() => {
-        if (window.KSS_LANG_MODE === 'en') enforceLanguage();
-        updateFreeDeliveryBar();
-      }, 60);
-    }).observe(document.body, { childList: true, subtree: true });
+      langTimer = setTimeout(safeRun, 250);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   }
-
   function init() {
     setupHeader();
     initFloatingContact();
