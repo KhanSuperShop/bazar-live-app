@@ -20,9 +20,9 @@
       flex-shrink: 0;
       border: 2px solid #ffd700;
     }
-    .kss-qr-box img {
-      width: 78px;
-      height: 78px;
+    .kss-qr-box canvas {
+      width: 78px !important;
+      height: 78px !important;
       display: block;
       margin: 0 auto;
     }
@@ -42,17 +42,31 @@
       text-align: right !important;
       gap: 6px !important;
     }
+    .kss-header-right * {
+      text-align: right !important;
+    }
     .kss-header-right > div,
     .kss-header-right > p,
     .kss-header-right > h1,
-    .kss-header-right > h2 {
-      text-align: right !important;
+    .kss-header-right > h2,
+    .kss-header-right > div > div {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
       margin-left: auto !important;
       margin-right: 0 !important;
+      width: auto !important;
+    }
+    .kss-header-right div:has(> button),
+    .kss-header-right div:has(> a) {
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
       justify-content: flex-end !important;
+      gap: 6px !important;
     }
     .kss-top-bar {
       display: flex !important;
+      flex-direction: row !important;
       align-items: center !important;
       gap: 8px !important;
       flex-wrap: wrap !important;
@@ -87,15 +101,14 @@
       .kss-header-wrapper {
         justify-content: center !important;
       }
-      .kss-header-right {
-        align-items: center !important;
-        text-align: center !important;
-      }
+      .kss-header-right,
       .kss-header-right > div,
       .kss-header-right > p,
       .kss-header-right > h1,
       .kss-header-right > h2,
+      .kss-header-right > div > div,
       .kss-top-bar {
+        align-items: center !important;
         text-align: center !important;
         margin-left: auto !important;
         margin-right: auto !important;
@@ -105,23 +118,41 @@
   `;
   document.head.appendChild(customStyle);
 
+  function renderLocalQR(canvas, text) {
+    // অটোমেটিক QRious লাইব্রেরি লোড করে ক্যানভাসে নিখুঁত QR আঁকা
+    const script = document.createElement('script');
+    script.src = 'https://cloudflare.com';
+    script.onload = function() {
+      if (window.QRious) {
+        new window.QRious({
+          element: canvas,
+          value: text,
+          size: 150,
+          level: 'M'
+        });
+      }
+    };
+    document.head.appendChild(script);
+  }
+
   function setupHeaderLayout() {
     const header = document.querySelector('header');
     if (!header || document.querySelector('.kss-header-wrapper')) return;
 
     const shopUrl = 'https://github.io';
-    const qrApiUrl = 'https://qrserver.com' + encodeURIComponent(shopUrl);
 
     const wrapper = document.createElement('div');
     wrapper.className = 'kss-header-wrapper';
 
-    // বাম পাশ: সঠিক QR Code
+    // বাম পাশ: ক্যানভাস QR Code (কখনোই ভাঙবে না)
     const qrBox = document.createElement('div');
     qrBox.className = 'kss-qr-box';
-    qrBox.innerHTML = `
-      <img src="${qrApiUrl}" alt="Khan Super Shop QR">
-      <div class="kss-qr-label">Scan Shop Link</div>
-    `;
+    const qrCanvas = document.createElement('canvas');
+    qrBox.appendChild(qrCanvas);
+    const qrLabel = document.createElement('div');
+    qrLabel.className = 'kss-qr-label';
+    qrLabel.innerText = 'Scan Shop Link';
+    qrBox.appendChild(qrLabel);
 
     // ডান পাশ: ঘড়ি, ল্যাঙ্গুয়েজ বাটন এবং দোকানের সব লেখা এক সাইডে
     const rightBox = document.createElement('div');
@@ -142,6 +173,8 @@
     wrapper.appendChild(qrBox);
     wrapper.appendChild(rightBox);
     header.appendChild(wrapper);
+
+    renderLocalQR(qrCanvas, shopUrl);
   }
 
   const DICTIONARY = [
@@ -289,8 +322,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
-  } else {
-    initAll();
-  }
+document.addEventListener('DOMContentLoaded', initAll);
+} else {
+initAll();
+}
 })();
