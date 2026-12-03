@@ -305,21 +305,18 @@
   } else {
     initAll();
   }
-    // মাঝখানের বাকি বাটন ও ঠিকানা ডান পাশে নেওয়া
-  const extraAlign = document.createElement('style');
-  extraAlign.innerHTML = `
-    @media (min-width: 651px) {
-      .kss-header-right * {
-        text-align: right !important;
-        justify-content: flex-end !important;
-      }
-      .kss-header-right > div {
-        width: 100% !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-end !important;
+     // মাঝখানে থাকা স্ট্যাটাস ও বাটনগুলো ডান পাশে নেওয়া
+  setTimeout(() => {
+    const statusEl = Array.from(document.querySelectorAll('div, p, span')).find(el =>
+      el.innerText && el.innerText.includes('Amtola Road')
+    );
+    const rightBox = document.querySelector('.kss-header-right');
+    if (statusEl && rightBox) {
+      const parentBox = statusEl.parentElement;
+      if (parentBox && !rightBox.contains(parentBox)) {
+        rightBox.appendChild(parentBox);
+        parentBox.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end; text-align:right; width:100%; margin:0;';
       }
     }
-  `;
-  document.head.appendChild(extraAlign);
-})();
+  }, 500);
+  })();
