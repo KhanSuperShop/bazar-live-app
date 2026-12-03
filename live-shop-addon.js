@@ -465,12 +465,22 @@ init();
     }
   }
   // ৩. ফ্রি ডেলিভারি প্রোগ্রেস বার (৳১০০০ অর্ডারে ফ্রি)
+    // ৩. ফ্রি ডেলিভারি প্রোগ্রেস বার (অটোমেটিক আপনার সাইটের লিমিট পড়ে নেবে)
   function updateFreeDeliveryBar() {
-    const targetAmount = 1000;
+    // সরাসরি সেই ছোট এলিমেন্টটি খুঁজে বের করা যেখানে 'অর্ডারে ফ্রি' বা 'Free on orders' লেখা আছে
     const delNote = Array.from(document.querySelectorAll('div, p, span')).find(el =>
-      el.innerText && (el.innerText.includes('1000+') || el.innerText.includes('১০০০+'))
+      el.children.length === 0 &&
+      el.innerText &&
+      (el.innerText.includes('অর্ডারে ফ্রি') || el.innerText.includes('Free on orders'))
     );
     if (!delNote) return;
+
+    // লেখাটি থেকে অটোমেটিক ফ্রি ডেলিভারির টাকার পরিমাণ (যেমন 1000 বা 2000) বের করা
+    const bnDigitsToEn = delNote.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+    const numMatches = bnDigitsToEn.match(/\d+/g);
+    const targetAmount = (numMatches && numMatches.length > 0)
+      ? parseInt(numMatches[numMatches.length - 1], 10)
+      : 1000;
 
     let barBox = document.getElementById('kssFreeDelBox');
     if (!barBox) {
@@ -480,7 +490,7 @@ init();
       delNote.insertAdjacentElement('afterend', barBox);
     }
 
-    // পেজের সর্বমোট (Total) টাকা খুঁজে বের করা
+    // কার্টের সর্বমোট (Total) টাকা খুঁজে বের করা
     const totalEl = Array.from(document.querySelectorAll('div, p, span, strong')).find(el =>
       el.innerText && (el.innerText.includes('Total:') || el.innerText.includes('সর্বমোট:'))
     );
