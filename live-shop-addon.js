@@ -143,37 +143,6 @@
     return `<svg viewBox="0 0 ${size + 4} ${size + 4}" xmlns="http://w3.org"><rect width="100%" height="100%" fill="#fff"/>${rects}</svg>`;
   }
 
-  function setupHeaderLayout() {
-    const header = document.querySelector('header');
-    if (!header || document.querySelector('.kss-header-wrapper')) return;
-
-    const shopUrl = window.location.href.split('#')[0].split('?')[0];
-    const wrapper = document.createElement('div');
-    wrapper.className = 'kss-header-wrapper';
-
-    // বাম পাশ: QR Code
-    const qrBox = document.createElement('div');
-    qrBox.className = 'kss-qr-box';
-    qrBox.innerHTML = `${createQRCodeSVG(shopUrl)}<div class="kss-qr-label">Scan Shop Link</div>`;
-
-    // মাঝখান: ঘড়ি, ল্যাঙ্গুয়েজ বাটন এবং দোকানের সব লেখা এক সারিতে মাঝখানে
-    const centerBox = document.createElement('div');
-    centerBox.className = 'kss-header-center';
-
-    const topBar = document.createElement('div');
-    topBar.className = 'kss-top-bar';
-    topBar.innerHTML = `<span id="store-live-datetime">Loading...</span><button type="button" id="kssLangBtn">🌐 English</button>`;
-    centerBox.appendChild(topBar);
-
-    while (header.firstChild) {
-      centerBox.appendChild(header.firstChild);
-    }
-
-    wrapper.appendChild(qrBox);
-    wrapper.appendChild(centerBox);
-    header.appendChild(wrapper);
-  }
-
   const DICTIONARY = [
     ["খান সুপার শপ", "Khan Super Shop"],
     ["ডার্ক মোড", "Dark Mode"],
@@ -218,14 +187,16 @@
     ["বাসা নং, রোড নং, এলাকা...", "House No, Road No, Area..."]
   ];
 
-  let currentLang = localStorage.getItem('kss_lang') || 'bn';
+  // স্থির ল্যাঙ্গুয়েজ মোড (localStorage থেকে রিড ও রাইট)
+  window.KSS_LANG_MODE = localStorage.getItem('kss_lang_fixed') || 'bn';
 
-  function applyLanguage(lang) {
-    currentLang = lang;
-    localStorage.setItem('kss_lang', lang);
-
+  function enforceLanguage() {
+    const lang = window.KSS_LANG_MODE;
     const btn = document.getElementById('kssLangBtn');
-    if (btn) btn.innerText = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
+    if (btn) {
+      const targetLabel = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
+      if (btn.innerText !== targetLabel) btn.innerText = targetLabel;
+    }
 
     document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
       const ph = el.getAttribute('placeholder');
@@ -239,7 +210,7 @@
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
-      if (!parent || parent.closest('script, style, .product-title, .prod-title, [data-product-name]')) continue;
+      if (!parent || parent.closest('script, style, #kssLangBtn, .product-title, .prod-title, [data-product-name]')) continue;
       let text = node.nodeValue;
       if (!text || !text.trim()) continue;
       let updated = text;
@@ -251,50 +222,72 @@
     }
   }
 
-  function startHeaderClock() {
+  function setupHeader() {
+    const header = document.querySelector('header');
+    if (!header || document.querySelector('.kss-header-wrapper')) return;
+
+    const shopUrl = window.location.href.split('#')[0].split('?')[0];
+    const wrapper = document.createElement('div');
+    wrapper.className = 'kss-header-wrapper';
+
+    const qrBox = document.createElement('div');
+    qrBox.className = 'kss-qr-box';
+    qrBox.innerHTML = `${createQRCodeSVG(shopUrl)}<div class="kss-qr-label">Scan Shop Link</div>`;
+
+    const centerBox = document.createElement('div');
+    centerBox.className = 'kss-header-center';
+
+    const topBar = document.createElement('div');
+    topBar.className = 'kss-top-bar';
+    topBar.innerHTML = `<span id="store-live-datetime">Loading...</span><button type="button" id="kssLangBtn">🌐 English</button>`;
+    centerBox.appendChild(topBar);
+
+    while (header.firstChild) {
+      centerBox.appendChild(header.firstChild);
+    }
+
+    wrapper.appendChild(qrBox);
+    wrapper.appendChild(centerBox);
+    header.appendChild(wrapper);
+
+    // বাটনে ক্লিক করলে ভাষা স্থিরভাবে পরিবর্তন হবে
+    document.getElementById('kssLangBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.KSS_LANG_MODE = window.KSS_LANG_MODE === 'bn' ? 'en' : 'bn';
+      localStorage.setItem('kss_lang_fixed', window.KSS_LANG_MODE);
+      enforceLanguage();
+    });
+  }
+
+  function startClock() {
     function tick() {
       const clockEl = document.getElementById('store-live-datetime');
-      if (!clockEl) return;
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('en-GB', {
-        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka'
-      });
-      const timeStr = now.toLocaleTimeString('en-US', {
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Dhaka'
-      });
-      clockEl.innerText = `📅 ${dateStr} | ⏰ ${timeStr}`;
+      if (clockEl) {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB', {
+          weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka'
+        });
+        const timeStr = now.toLocaleTimeString('en-US', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Dhaka'
+        });
+        clockEl.innerText = `📅 ${dateStr} | ⏰ ${timeStr}`;
+      }
+      // প্রতি সেকেন্ডে বর্তমান সিলেক্ট করা ভাষা ধরে রাখবে
+      enforceLanguage();
     }
     setInterval(tick, 1000);
     tick();
   }
 
-  function initAll() {
-    setupHeaderLayout();
-    startHeaderClock();
-
-    const langBtn = document.getElementById('kssLangBtn');
-    if (langBtn) {
-      langBtn.addEventListener('click', () => applyLanguage(currentLang === 'bn' ? 'en' : 'bn'));
-    }
-    if (currentLang === 'en') setTimeout(() => applyLanguage('en'), 600);
-
-    let timer;
-    new MutationObserver(() => {
-      if (currentLang === 'en') {
-        clearTimeout(timer);
-        timer = setTimeout(() => applyLanguage('en'), 300);
-      }
-    }).observe(document.body, { childList: true, subtree: true });
-    }
-    if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
-    } else {
-    initAll();
-    }
-    // ভাষা যেন কোনোভাবেই রিসেট না হয় এবং সব সময় স্থির থাকে
-    setInterval(() => {
-    if (currentLang === 'en') {
-      applyLanguage('en');
-    }
-  }, 800);
-  })();
+  function init() {
+    setupHeader();
+    startClock();
+enforceLanguage();
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', init);
+} else {
+init();
+}
+})();
