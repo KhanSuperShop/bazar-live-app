@@ -284,11 +284,17 @@
         clearTimeout(timer);
         timer = setTimeout(() => applyLanguage('en'), 300);
       }
-}).observe(document.body, { childList: true, subtree: true });
-}
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', initAll);
-} else {
-initAll();
-}
-})();
+    }).observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+    } else {
+    initAll();
+    }
+    // ভাষা যেন কোনোভাবেই রিসেট না হয় এবং সব সময় স্থির থাকে
+    setInterval(() => {
+    if (currentLang === 'en') {
+      applyLanguage('en');
+    }
+  }, 800);
+  })();
