@@ -305,4 +305,21 @@
   } else {
     initAll();
   }
+    // মাঝখানের বাকি বাটন ও ঠিকানা ডান পাশে নেওয়া
+  const extraAlign = document.createElement('style');
+  extraAlign.innerHTML = `
+    @media (min-width: 651px) {
+      .kss-header-right * {
+        text-align: right !important;
+        justify-content: flex-end !important;
+      }
+      .kss-header-right > div {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+      }
+    }
+  `;
+  document.head.appendChild(extraAlign);
 })();
