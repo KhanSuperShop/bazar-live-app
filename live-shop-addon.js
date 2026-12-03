@@ -176,7 +176,11 @@
     ["সর্বনিম্ন", "Min"],
     ["ছাড়", "OFF"],
     ["ডেলিভারি চার্জ:", "Delivery Charge:"],
-    ["অর্ডারে ফ্রি!", "Free on orders!"]
+    ["অর্ডারে ফ্রি!", "Free on orders!"],
+    ["ডেলিভারিসহ মোট বিল:", "Grand Total (with Delivery):"],
+    ["আরও", "Add"],
+    ["কিনলে ডেলিভারি ফ্রি!", "more for Free Delivery!"],
+
   ];
 
   const PLACEHOLDER_DICT = [
@@ -464,35 +468,18 @@ init();
       });
     }
   }
-  // ৩. ফ্রি ডেলিভারি প্রোগ্রেস বার (৳১০০০ অর্ডারে ফ্রি)
-    // ৩. ফ্রি ডেলিভারি প্রোগ্রেস বার (অটোমেটিক আপনার সাইটের লিমিট পড়ে নেবে)
+    // ৩. ফ্রি ডেলিভারি প্রোগ্রেস বার (কার্ট খালি বা ভর্তি—সব অবস্থায় অটোমেটিক কাজ করবে)
   function updateFreeDeliveryBar() {
-    // সরাসরি সেই ছোট এলিমেন্টটি খুঁজে বের করা যেখানে 'অর্ডারে ফ্রি' বা 'Free on orders' লেখা আছে
     const delNote = Array.from(document.querySelectorAll('div, p, span')).find(el =>
       el.children.length === 0 &&
       el.innerText &&
-      (el.innerText.includes('অর্ডারে ফ্রি') || el.innerText.includes('Free on orders'))
+      (el.innerText.includes('অর্ডারে ফ্রি') || el.innerText.includes('ডেলিভারি ফ্রি') || el.innerText.includes('Free Delivery') || el.innerText.includes('Free on orders'))
     );
     if (!delNote) return;
 
-    // লেখাটি থেকে অটোমেটিক ফ্রি ডেলিভারির টাকার পরিমাণ (যেমন 1000 বা 2000) বের করা
-    const bnDigitsToEn = delNote.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-    const numMatches = bnDigitsToEn.match(/\d+/g);
-    const targetAmount = (numMatches && numMatches.length > 0)
-      ? parseInt(numMatches[numMatches.length - 1], 10)
-      : 1000;
-
-    let barBox = document.getElementById('kssFreeDelBox');
-    if (!barBox) {
-      barBox = document.createElement('div');
-      barBox.id = 'kssFreeDelBox';
-      barBox.innerHTML = `<div id="kssFreeDelText"></div><div class="kss-prog-bg"><div id="kssFreeDelFill" class="kss-prog-fill"></div></div>`;
-      delNote.insertAdjacentElement('afterend', barBox);
-    }
-
-    // কার্টের সর্বমোট (Total) টাকা খুঁজে বের করা
+    // কার্টের বর্তমান মোট (Total) টাকা বের করা
     const totalEl = Array.from(document.querySelectorAll('div, p, span, strong')).find(el =>
-      el.innerText && (el.innerText.includes('Total:') || el.innerText.includes('সর্বমোট:'))
+      el.innerText && (el.innerText.startsWith('Total:') || el.innerText.startsWith('সর্বমোট:'))
     );
     let currentTotal = 0;
     if (totalEl) {
@@ -500,6 +487,30 @@ init();
       const match = bnToEn.match(/(\d+(\.\d+)?)/);
       if (match) currentTotal = parseFloat(match[1]) || 0;
     }
+
+    // লেখাটি থেকে অটোমেটিক বাকি টাকা বা টার্গেট লিমিট বের করা
+    const bnDigitsToEn = delNote.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+    const numMatches = bnDigitsToEn.match(/\d+/g);
+    let targetAmount = 1000;
+    if (numMatches && numMatches.length > 0) {
+      const lastNum = parseInt(numMatches[numMatches.length - 1], 10);
+      // যদি 'আরও/Add' লেখা থাকে তবে currentTotal + lastNum = আসল টার্গেট (যেমন 140 + 860 = 1000)
+      if (delNote.innerText.includes('আরও') || delNote.innerText.includes('Add')) {
+        targetAmount = currentTotal + lastNum;
+      } else {
+        targetAmount = lastNum;
+      }
+    }
+
+    const parentBox = delNote.parentElement;
+    let barBox = document.getElementById('kssFreeDelBox');
+    if (!barBox && parentBox) {
+      barBox = document.createElement('div');
+      barBox.id = 'kssFreeDelBox';
+      barBox.innerHTML = `<div id="kssFreeDelText"></div><div class="kss-prog-bg"><div id="kssFreeDelFill" class="kss-prog-fill"></div></div>`;
+      parentBox.insertAdjacentElement('afterend', barBox);
+    }
+    if (!barBox) return;
 
     const percent = Math.min(100, Math.round((currentTotal / targetAmount) * 100));
     const remaining = Math.max(0, targetAmount - currentTotal);
@@ -518,14 +529,13 @@ init();
         barBox.style.borderColor = '#27ae60';
       } else {
         textEl.innerHTML = isEn
-          ? `🚚 Add <strong>৳${remaining}</strong> more for <strong>FREE Delivery!</strong>`
-          : `🚚 আর মাত্র <strong>৳${remaining}</strong> টাকার পণ্য নিলে <strong>ফ্রি ডেলিভারি!</strong>`;
+          ? `🚚 Add <strong>৳${remaining}</strong> more for <strong>FREE Delivery!</strong> (${percent}%)`
+          : `🚚 আর মাত্র <strong>৳${remaining}</strong> টাকার পণ্য নিলে <strong>ফ্রি ডেলিভারি!</strong> (${percent}%)`;
         barBox.style.background = '#fff8e1';
         barBox.style.borderColor = '#ffe082';
       }
     }
   }
-
   // সবগুলো নতুন ফিচার চালু করা
   setTimeout(() => {
     initFloatingContact();
