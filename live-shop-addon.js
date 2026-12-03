@@ -5,7 +5,7 @@
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      max-width: 1200px !important;
+      max-width: 1150px !important;
       margin: 0 auto !important;
       padding: 10px 15px !important;
       gap: 15px !important;
@@ -21,8 +21,8 @@
       border: 2px solid #ffd700;
     }
     .kss-qr-box img {
-      width: 76px;
-      height: 76px;
+      width: 78px;
+      height: 78px;
       display: block;
       margin: 0 auto;
     }
@@ -34,26 +34,27 @@
       line-height: 1.1;
       font-family: Arial, sans-serif;
     }
-    .kss-header-center {
-      flex: 1 !important;
-      text-align: center !important;
-      min-width: 220px;
-    }
-    .kss-header-center h1, .kss-header-center h2 {
-      margin: 0 0 4px 0 !important;
-      text-align: center !important;
-    }
     .kss-header-right {
+      flex: 1 !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: flex-end !important;
+      text-align: right !important;
       gap: 6px !important;
-      flex-shrink: 0;
     }
-    .kss-btn-row {
+    .kss-header-right > div,
+    .kss-header-right > p,
+    .kss-header-right > h1,
+    .kss-header-right > h2 {
+      text-align: right !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      justify-content: flex-end !important;
+    }
+    .kss-top-bar {
       display: flex !important;
       align-items: center !important;
-      gap: 6px !important;
+      gap: 8px !important;
       flex-wrap: wrap !important;
       justify-content: flex-end !important;
     }
@@ -72,7 +73,7 @@
       background: #ffd700;
       color: #111;
       border: none;
-      padding: 5px 12px;
+      padding: 4px 12px;
       border-radius: 20px;
       font-size: 12px;
       font-weight: bold;
@@ -82,16 +83,22 @@
     #kssLangBtn:hover {
       background: #ffea70;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 650px) {
       .kss-header-wrapper {
         justify-content: center !important;
-        text-align: center !important;
       }
       .kss-header-right {
         align-items: center !important;
-        width: 100%;
+        text-align: center !important;
       }
-      .kss-btn-row {
+      .kss-header-right > div,
+      .kss-header-right > p,
+      .kss-header-right > h1,
+      .kss-header-right > h2,
+      .kss-top-bar {
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
         justify-content: center !important;
       }
     }
@@ -103,12 +110,12 @@
     if (!header || document.querySelector('.kss-header-wrapper')) return;
 
     const shopUrl = 'https://github.io';
-    const qrApiUrl = `https://qrserver.com{encodeURIComponent(shopUrl)}`;
+    const qrApiUrl = 'https://qrserver.com' + encodeURIComponent(shopUrl);
 
     const wrapper = document.createElement('div');
     wrapper.className = 'kss-header-wrapper';
 
-    // বাম পাশ: QR Code
+    // বাম পাশ: সঠিক QR Code
     const qrBox = document.createElement('div');
     qrBox.className = 'kss-qr-box';
     qrBox.innerHTML = `
@@ -116,59 +123,27 @@
       <div class="kss-qr-label">Scan Shop Link</div>
     `;
 
-    // মাঝখান: দোকানের নাম ও ঠিকানা
-    const centerBox = document.createElement('div');
-    centerBox.className = 'kss-header-center';
-
-    // ডান পাশ: ঘড়ি, স্ট্যাটাস ও বাটনসমূহ
+    // ডান পাশ: ঘড়ি, ল্যাঙ্গুয়েজ বাটন এবং দোকানের সব লেখা এক সাইডে
     const rightBox = document.createElement('div');
     rightBox.className = 'kss-header-right';
 
-    const clockEl = document.createElement('div');
-    clockEl.id = 'store-live-datetime';
-    clockEl.innerText = 'Loading...';
-    rightBox.appendChild(clockEl);
+    const topBar = document.createElement('div');
+    topBar.className = 'kss-top-bar';
+    topBar.innerHTML = `
+      <span id="store-live-datetime">Loading...</span>
+      <button type="button" id="kssLangBtn">🌐 English</button>
+    `;
+    rightBox.appendChild(topBar);
 
-    const btnRow = document.createElement('div');
-    btnRow.className = 'kss-btn-row';
+    while (header.firstChild) {
+      rightBox.appendChild(header.firstChild);
+    }
 
-    // মূল হেডারের এলিমেন্টগুলোকে গুছিয়ে মাঝখানে ও ডানে ভাগ করে দেওয়া
-    const children = Array.from(header.children);
-    children.forEach(el => {
-      const txt = el.innerText || '';
-      if (el.tagName === 'H1' || el.tagName === 'H2' || txt.includes('Amtola') || txt.includes('01717')) {
-        centerBox.appendChild(el);
-      } else {
-        // বাটন ও স্ট্যাটাস ব্যাজগুলো ডান পাশে যাবে
-        const buttons = el.querySelectorAll('button, a');
-        if (buttons.length > 0) {
-          buttons.forEach(b => btnRow.appendChild(b));
-          // যদি স্ট্যাটাস টেক্সট আলাদা থাকে সেটিও ডানে নেওয়া
-          Array.from(el.childNodes).forEach(n => {
-            if (n.nodeType === 1 && n.tagName !== 'BUTTON' && n.tagName !== 'A') {
-              rightBox.appendChild(n);
-            }
-          });
-        } else {
-          rightBox.appendChild(el);
-        }
-      }
-    });
-
-    const langBtn = document.createElement('button');
-    langBtn.type = 'button';
-    langBtn.id = 'kssLangBtn';
-    langBtn.innerText = '🌐 English';
-    btnRow.appendChild(langBtn);
-
-    rightBox.appendChild(btnRow);
-
-    header.innerHTML = '';
     wrapper.appendChild(qrBox);
-    wrapper.appendChild(centerBox);
     wrapper.appendChild(rightBox);
     header.appendChild(wrapper);
   }
+
   const DICTIONARY = [
     ["খান সুপার শপ", "Khan Super Shop"],
     ["ডার্ক মোড", "Dark Mode"],
