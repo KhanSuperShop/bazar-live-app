@@ -34,21 +34,21 @@
       line-height: 1.1;
       font-family: Arial, sans-serif;
     }
-    .kss-header-right {
+    .kss-header-center {
       flex: 1 !important;
       display: flex !important;
       flex-direction: column !important;
-      align-items: flex-end !important;
-      text-align: right !important;
+      align-items: center !important;
+      text-align: center !important;
       gap: 6px !important;
     }
     .kss-top-bar {
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
+      justify-content: center !important;
       gap: 8px !important;
       flex-wrap: wrap !important;
-      justify-content: flex-end !important;
     }
     #store-live-datetime {
       display: inline-block;
@@ -73,11 +73,6 @@
     }
     @media (max-width: 650px) {
       .kss-header-wrapper { justify-content: center !important; }
-      .kss-header-right, .kss-top-bar {
-        align-items: center !important;
-        text-align: center !important;
-        justify-content: center !important;
-      }
     }
   `;
   document.head.appendChild(customStyle);
@@ -147,6 +142,7 @@
     }
     return `<svg viewBox="0 0 ${size + 4} ${size + 4}" xmlns="http://w3.org"><rect width="100%" height="100%" fill="#fff"/>${rects}</svg>`;
   }
+
   function setupHeaderLayout() {
     const header = document.querySelector('header');
     if (!header || document.querySelector('.kss-header-wrapper')) return;
@@ -155,37 +151,27 @@
     const wrapper = document.createElement('div');
     wrapper.className = 'kss-header-wrapper';
 
+    // বাম পাশ: QR Code
     const qrBox = document.createElement('div');
     qrBox.className = 'kss-qr-box';
     qrBox.innerHTML = `${createQRCodeSVG(shopUrl)}<div class="kss-qr-label">Scan Shop Link</div>`;
 
-    const rightBox = document.createElement('div');
-    rightBox.className = 'kss-header-right';
+    // মাঝখান: ঘড়ি, ল্যাঙ্গুয়েজ বাটন এবং দোকানের সব লেখা এক সারিতে মাঝখানে
+    const centerBox = document.createElement('div');
+    centerBox.className = 'kss-header-center';
 
     const topBar = document.createElement('div');
     topBar.className = 'kss-top-bar';
     topBar.innerHTML = `<span id="store-live-datetime">Loading...</span><button type="button" id="kssLangBtn">🌐 English</button>`;
-    rightBox.appendChild(topBar);
+    centerBox.appendChild(topBar);
 
     while (header.firstChild) {
-      rightBox.appendChild(header.firstChild);
+      centerBox.appendChild(header.firstChild);
     }
 
     wrapper.appendChild(qrBox);
-    wrapper.appendChild(rightBox);
+    wrapper.appendChild(centerBox);
     header.appendChild(wrapper);
-
-    function alignRight() {
-      const isMobile = window.innerWidth <= 650;
-      rightBox.querySelectorAll('div, p, h1, h2').forEach(el => {
-        if (el.classList.contains('kss-top-bar')) return;
-        el.style.setProperty('text-align', isMobile ? 'center' : 'right', 'important');
-        el.style.setProperty('margin-left', 'auto', 'important');
-        el.style.setProperty('margin-right', isMobile ? 'auto' : '0', 'important');
-      });
-    }
-    alignRight();
-    window.addEventListener('resize', alignRight);
   }
 
   const DICTIONARY = [
@@ -231,6 +217,7 @@
     ["যেমন: 017XXXXXXXX", "e.g., 017XXXXXXXX"],
     ["বাসা নং, রোড নং, এলাকা...", "House No, Road No, Area..."]
   ];
+
   let currentLang = localStorage.getItem('kss_lang') || 'bn';
 
   function applyLanguage(lang) {
@@ -297,26 +284,11 @@
         clearTimeout(timer);
         timer = setTimeout(() => applyLanguage('en'), 300);
       }
-    }).observe(document.body, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
-  } else {
-    initAll();
-  }
-    // মাঝখানে থাকা স্ট্যাটাস ও বাটনগুলো ডান পাশে অ্যালাইন করা
-  setTimeout(() => {
-    const rightBox = document.querySelector('.kss-header-right');
-    if (rightBox && window.innerWidth > 650) {
-      rightBox.querySelectorAll('*').forEach(el => {
-        if (el.tagName !== 'BUTTON' && el.tagName !== 'SPAN') {
-          el.style.setProperty('text-align', 'right', 'important');
-          el.style.setProperty('margin-left', 'auto', 'important');
-          el.style.setProperty('margin-right', '0', 'important');
-          el.style.setProperty('justify-content', 'flex-end', 'important');
-        }
-      });
-    }
-  }, 300);
-  })();
+}).observe(document.body, { childList: true, subtree: true });
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', initAll);
+} else {
+initAll();
+}
+})();
