@@ -353,7 +353,7 @@
     document.body.appendChild(wrap);
   }
 
-  function initAutoSaveCustomer() {
+    function initAutoSaveCustomer() {
     const inputs = Array.from(document.querySelectorAll('input[type="text"], input[type="tel"], input:not([type]), textarea'));
     const nameInp = inputs.find(el => (el.placeholder || '').includes('Rahim') || (el.placeholder || '').includes('রহিম'));
     const phoneInp = inputs.find(el => (el.placeholder || '').includes('017'));
@@ -361,18 +361,37 @@
 
     if (!nameInp || !phoneInp || !addrInp || document.getElementById('kssSavedBadge')) return;
 
-    const saved = JSON.parse(localStorage.getItem('kss_customer_info') || 'null');
-    if (saved) {
-      if (saved.name && !nameInp.value) nameInp.value = saved.name;
-      if (saved.phone && !phoneInp.value) phoneInp.value = saved.phone;
-      if (saved.address && !addrInp.value) addrInp.value = saved.address;
+    // মূল ওয়েবসাইটের স্টেট আপডেট করার জন্য নেটিভ ভ্যালু সেটার
+    function setNativeValue(el, value) {
+      const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+      if (setter) {
+        setter.call(el, value);
+      } else {
+        el.value = value;
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
+    // আগের সেভ করা তথ্য থাকলে অটো-ফিল করা
+    const saved = JSON.parse(localStorage.getItem('kss_customer_info') || 'null');
+    if (saved) {
+      if (saved.name && !nameInp.value) setNativeValue(nameInp, saved.name);
+      if (saved.phone && !phoneInp.value) setNativeValue(phoneInp, saved.phone);
+      if (saved.address && !addrInp.value) setNativeValue(addrInp, saved.address);
+    }
+
+    // টাইপ করার সাথে সাথে সেভ হওয়া (খালি হলে আগের ডেটা মুছবে না)
     const saveNow = () => {
-      localStorage.setItem('kss_customer_info', JSON.stringify({
-        name: nameInp.value.trim(), phone: phoneInp.value.trim(), address: addrInp.value.trim()
-      }));
+      const n = nameInp.value.trim();
+      const p = phoneInp.value.trim();
+      const a = addrInp.value.trim();
+      if (n || p || a) {
+        localStorage.setItem('kss_customer_info', JSON.stringify({ name: n, phone: p, address: a }));
+      }
     };
+
     [nameInp, phoneInp, addrInp].forEach(el => {
       el.addEventListener('input', saveNow);
       el.addEventListener('change', saveNow);
@@ -386,7 +405,9 @@
 
     document.getElementById('kssClearInfo').addEventListener('click', () => {
       localStorage.removeItem('kss_customer_info');
-      nameInp.value = ''; phoneInp.value = ''; addrInp.value = '';
+      setNativeValue(nameInp, '');
+      setNativeValue(phoneInp, '');
+      setNativeValue(addrInp, '');
     });
   }
 
