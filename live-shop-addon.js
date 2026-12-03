@@ -20,7 +20,7 @@
       flex-shrink: 0;
       border: 2px solid #ffd700;
     }
-    .kss-qr-box canvas {
+    .kss-qr-box img {
       width: 78px !important;
       height: 78px !important;
       display: block;
@@ -40,29 +40,15 @@
       flex-direction: column !important;
       align-items: flex-end !important;
       text-align: right !important;
-      gap: 6px !important;
+      gap: 5px !important;
     }
-    .kss-header-right * {
+    .kss-header-right h1,
+    .kss-header-right h2,
+    .kss-header-right p,
+    .kss-header-right span,
+    .kss-header-right div {
       text-align: right !important;
-    }
-    .kss-header-right > div,
-    .kss-header-right > p,
-    .kss-header-right > h1,
-    .kss-header-right > h2,
-    .kss-header-right > div > div {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: flex-end !important;
-      margin-left: auto !important;
       margin-right: 0 !important;
-      width: auto !important;
-    }
-    .kss-header-right div:has(> button),
-    .kss-header-right div:has(> a) {
-      flex-direction: row !important;
-      flex-wrap: wrap !important;
-      justify-content: flex-end !important;
-      gap: 6px !important;
     }
     .kss-top-bar {
       display: flex !important;
@@ -102,59 +88,35 @@
         justify-content: center !important;
       }
       .kss-header-right,
-      .kss-header-right > div,
-      .kss-header-right > p,
-      .kss-header-right > h1,
-      .kss-header-right > h2,
-      .kss-header-right > div > div,
       .kss-top-bar {
         align-items: center !important;
         text-align: center !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
         justify-content: center !important;
       }
     }
   `;
   document.head.appendChild(customStyle);
 
-  function renderLocalQR(canvas, text) {
-    // অটোমেটিক QRious লাইব্রেরি লোড করে ক্যানভাসে নিখুঁত QR আঁকা
-    const script = document.createElement('script');
-    script.src = 'https://cloudflare.com';
-    script.onload = function() {
-      if (window.QRious) {
-        new window.QRious({
-          element: canvas,
-          value: text,
-          size: 150,
-          level: 'M'
-        });
-      }
-    };
-    document.head.appendChild(script);
-  }
-
   function setupHeaderLayout() {
     const header = document.querySelector('header');
     if (!header || document.querySelector('.kss-header-wrapper')) return;
 
     const shopUrl = 'https://github.io';
+    // সম্পূর্ণ এবং সঠিক QR API URL
+    const qrImageSrc = 'https://qrserver.com' + encodeURIComponent(shopUrl);
 
     const wrapper = document.createElement('div');
     wrapper.className = 'kss-header-wrapper';
 
-    // বাম পাশ: ক্যানভাস QR Code (কখনোই ভাঙবে না)
+    // বাম পাশ: নিখুঁত QR Code
     const qrBox = document.createElement('div');
     qrBox.className = 'kss-qr-box';
-    const qrCanvas = document.createElement('canvas');
-    qrBox.appendChild(qrCanvas);
-    const qrLabel = document.createElement('div');
-    qrLabel.className = 'kss-qr-label';
-    qrLabel.innerText = 'Scan Shop Link';
-    qrBox.appendChild(qrLabel);
+    qrBox.innerHTML = `
+      <img src="${qrImageSrc}" alt="Khan Super Shop QR">
+      <div class="kss-qr-label">Scan Shop Link</div>
+    `;
 
-    // ডান পাশ: ঘড়ি, ল্যাঙ্গুয়েজ বাটন এবং দোকানের সব লেখা এক সাইডে
+    // ডান পাশ: ঘড়ি, ল্যাঙ্গুয়েজ বাটন এবং দোকানের সব লেখা ও বাটন এক সাইডে
     const rightBox = document.createElement('div');
     rightBox.className = 'kss-header-right';
 
@@ -170,11 +132,19 @@
       rightBox.appendChild(header.firstChild);
     }
 
+    // ভেতরের যেকোনো কেন্দ্রিক (centered) কন্টেইনারকে জোরপূর্বক ডান পাশে নেওয়া
+    rightBox.querySelectorAll('div, p, h1, h2').forEach(el => {
+      el.style.setProperty('text-align', 'right', 'important');
+      el.style.setProperty('margin-left', 'auto', 'important');
+      el.style.setProperty('margin-right', '0', 'important');
+      if (getComputedStyle(el).display === 'flex') {
+        el.style.setProperty('justify-content', 'flex-end', 'important');
+      }
+    });
+
     wrapper.appendChild(qrBox);
     wrapper.appendChild(rightBox);
     header.appendChild(wrapper);
-
-    renderLocalQR(qrCanvas, shopUrl);
   }
 
   const DICTIONARY = [
@@ -322,8 +292,8 @@
   }
 
   if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', initAll);
-} else {
-initAll();
-}
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
 })();
