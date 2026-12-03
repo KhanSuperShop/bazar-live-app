@@ -305,18 +305,18 @@
   } else {
     initAll();
   }
-     // মাঝখানে থাকা স্ট্যাটাস ও বাটনগুলো ডান পাশে নেওয়া
+    // মাঝখানে থাকা স্ট্যাটাস ও বাটনগুলো ডান পাশে অ্যালাইন করা
   setTimeout(() => {
-    const statusEl = Array.from(document.querySelectorAll('div, p, span')).find(el =>
-      el.innerText && el.innerText.includes('Amtola Road')
-    );
     const rightBox = document.querySelector('.kss-header-right');
-    if (statusEl && rightBox) {
-      const parentBox = statusEl.parentElement;
-      if (parentBox && !rightBox.contains(parentBox)) {
-        rightBox.appendChild(parentBox);
-        parentBox.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end; text-align:right; width:100%; margin:0;';
-      }
+    if (rightBox && window.innerWidth > 650) {
+      rightBox.querySelectorAll('*').forEach(el => {
+        if (el.tagName !== 'BUTTON' && el.tagName !== 'SPAN') {
+          el.style.setProperty('text-align', 'right', 'important');
+          el.style.setProperty('margin-left', 'auto', 'important');
+          el.style.setProperty('margin-right', '0', 'important');
+          el.style.setProperty('justify-content', 'flex-end', 'important');
+        }
+      });
     }
-  }, 500);
+  }, 300);
   })();
