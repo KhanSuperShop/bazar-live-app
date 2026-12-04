@@ -35,13 +35,6 @@
     .kss-float-btn { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 20px; }
     .kss-wa-btn { background: #25D366; }
     .kss-call-btn { background: #007bff; }
-    /* সবুজ ডেলিভারি বক্সের উচ্চতা স্থির রাখা যাতে ১ বা ২ লাইনে কখনোই না লাফায় */
-    div[style*="dashed"], div[style*="e8f5e9"], div[style*="f0fdf4"] {
-      min-height: 62px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: center !important;
-    }
   `;
   document.head.appendChild(customStyle);
 
