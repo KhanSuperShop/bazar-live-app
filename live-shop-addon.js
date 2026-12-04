@@ -35,7 +35,7 @@
     .kss-float-btn { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 20px; }
     .kss-wa-btn { background: #25D366; }
     .kss-call-btn { background: #007bff; }
-        /* ডেলিভারি বক্সের উচ্চতা স্থির রাখা যাতে ১ বা ২ লাইনে কখনোই না লাফায় */
+    /* সবুজ ডেলিভারি বক্সের উচ্চতা স্থির রাখা যাতে ১ বা ২ লাইনে কখনোই না লাফায় */
     div[style*="dashed"], div[style*="e8f5e9"], div[style*="f0fdf4"] {
       min-height: 62px !important;
       display: flex !important;
@@ -99,8 +99,6 @@
     }
     return `<svg viewBox="0 0 ${size + 4} ${size + 4}" xmlns="http://w3.org"><rect width="100%" height="100%" fill="#fff"/>${rects}</svg>`;
   }
-
-  /* ওয়েবসাইটের সাধারণ লেখাগুলোর বাংলা-ইংরেজি ডিকশনারি (লম্বা বাক্য আগে রাখা হয়েছে) */
   const DICTIONARY = [
     ["দোকান এখন খোলা (দ্রুত ডেলিভারি চলছে)", "Shop Open Now (Fast Delivery Available)"],
     ["এখন বন্ধ (সকাল ৮টায় ডেলিভারি শুরু)", "Closed Now (Delivery starts at 8 AM)"],
@@ -170,8 +168,6 @@
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       if (!parent) continue;
-
-      /* প্রোডাক্টের নাম (h3, h4) ও বিবরণ (p) অনুবাদ থেকে বাদ রাখা হলো যাতে যেমন লিখেছেন তেমনই থাকে */
       if (parent.closest('script, style, #kssLangBtn, #kssSavedBadge, .product-card h3, .product-card h4, .product-card p, .product-title, .prod-title, .product-desc')) {
         continue;
       }
@@ -235,7 +231,7 @@
     const wrap = document.createElement('div');
     wrap.className = 'kss-float-wrap';
     wrap.innerHTML = `
-      <a href="https://wa.me${phone}" target="_blank" class="kss-float-btn kss-wa-btn" title="WhatsApp">💬</a>
+      <a href="https://wa.me{phone}" target="_blank" class="kss-float-btn kss-wa-btn" title="WhatsApp">💬</a>
       <a href="tel:+${phone}" class="kss-float-btn kss-call-btn" title="Call Now">📞</a>
     `;
     document.body.appendChild(wrap);
@@ -302,10 +298,9 @@
       }
     }, 1000);
 
-    /* নতুন কোনো প্রোডাক্ট বা কুপন লোড হলে শুধু ভাষাই সিঙ্ক করবে, কোনো ডম বক্স যোগ করবে না (তাই লাফালাফি হবে না) */
-        let isTranslating = false;
-        let langTimer;
-        const observer = new MutationObserver(() => {
+    let isTranslating = false;
+    let langTimer;
+    const observer = new MutationObserver(() => {
       if (isTranslating) return;
       clearTimeout(langTimer);
       langTimer = setTimeout(() => {
@@ -315,6 +310,7 @@
       }, 300);
     });
     observer.observe(document.body, { childList: true, subtree: true });
+  }
 
   function init() {
     setupHeader();
