@@ -1,5 +1,4 @@
 (function () {
-  // ১. নতুন ফিচারগুলোর নিরাপদ CSS স্টাইল
   const style = document.createElement('style');
   style.innerHTML = `
     #kss-search-wrap {
@@ -49,7 +48,7 @@
       animation: kssSlideIn 0.25s ease;
     }
     @keyframes kssSlideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @media print {
+    @media print {
       body > *:not(#kss-invoice-modal) { display: none !important; }
       #kss-invoice-modal {
         position: static !important; background: #fff !important;
@@ -64,7 +63,6 @@
   `;
   document.head.appendChild(style);
 
-  // ২. লাইভ টোস্ট নোটিফিকেশন ফাংশন
   function showToast(msg) {
     let container = document.getElementById('kss-toast-container');
     if (!container) {
@@ -79,7 +77,6 @@
     setTimeout(() => toast.remove(), 2600);
   }
 
-  // ৩. লাইভ প্রোডাক্ট সার্চ ও উইশলিস্ট ফিল্টার বার
   let wishlist = JSON.parse(localStorage.getItem('kss_wishlist') || '[]');
   let showOnlyWishlist = false;
 
@@ -121,7 +118,6 @@
     });
   }
 
-  // ৪. প্রতিটি পণ্যে উইশলিস্ট (❤️) ও রেটিং/রিভিউ (⭐) যোগ করা
   function enhanceProductCards() {
     const grid = document.querySelector('#product-container, #product-list, .product-grid');
     if (!grid) return;
@@ -138,7 +134,6 @@
       const titleKey = titleEl.innerText.trim().toLowerCase();
       const displayTitle = titleEl.innerText.trim();
 
-      // হার্ট বাটন
       const wishBtn = document.createElement('button');
       wishBtn.type = 'button';
       wishBtn.className = 'kss-wish-btn';
@@ -162,7 +157,6 @@
       };
       card.appendChild(wishBtn);
 
-      // রেটিং ও রিভিউ ব্যাজ
       const prodReviews = reviewsDB[titleKey] || [{ user: 'কাস্টমার', rating: 5, text: 'খুবই ভালো মানের তাজা পণ্য!' }];
       const avgRating = (prodReviews.reduce((s, r) => s + r.rating, 0) / prodReviews.length).toFixed(1);
 
@@ -172,7 +166,6 @@
       ratingRow.onclick = () => openReviewModal(titleKey, displayTitle);
       titleEl.insertAdjacentElement('afterend', ratingRow);
 
-      // কার্টে যোগ বাটনে টোস্ট নোটিফিকেশন যুক্ত করা
       const addBtn = card.querySelector('button:not(.kss-wish-btn)');
       if (addBtn) {
         addBtn.addEventListener('click', () => {
@@ -181,7 +174,6 @@
       }
     });
   }
-  // ৫. কাস্টমার রিভিউ পপ-আপ মোডাল
   function openReviewModal(titleKey, displayTitle) {
     document.getElementById('kss-review-modal')?.remove();
     const reviewsDB = JSON.parse(localStorage.getItem('kss_reviews') || '{}');
@@ -228,7 +220,6 @@
     };
   }
 
-  // ৬. পেমেন্ট মেথড সিলেকশন (COD / বিকাশ / নগদ)
   let selectedPayment = 'Cash on Delivery';
 
   function setupPaymentMethods() {
@@ -265,7 +256,62 @@
     });
   }
 
-    // ৭. অর্ডার সাবমিট হলে পেমেন্ট তথ্য যুক্ত করা ও ইনভয়েস/রিসিট পপ-আপ দেখানো
+  function generateLocalQRSvg(text) {
+    const size = 29;
+    const grid = Array.from({ length: size }, () => Array(size).fill(0));
+    const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+    function setFinder(r, c) {
+      for (let i = -1; i <= 7; i++) {
+        for (let j = -1; j <= 7; j++) {
+          const rr = r + i, cc = c + j;
+          if (rr >= 0 && rr < size && cc >= 0 && cc < size) {
+            reserved[rr][cc] = true;
+            grid[rr][cc] = ((i >= 0 && i <= 6 && j >= 0 && j <= 6 && (i === 0 || i === 6 || j === 0 || j === 6)) || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) ? 1 : 0;
+          }
+        }
+      }
+    }
+    setFinder(0, 0); setFinder(0, size - 7); setFinder(size - 7, 0);
+    for (let i = -2; i <= 2; i++) {
+      for (let j = -2; j <= 2; j++) {
+        reserved[22 + i][22 + j] = true;
+        grid[22 + i][22 + j] = (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) ? 1 : 0;
+      }
+    }
+    for (let i = 8; i < size - 8; i++) {
+      reserved[6][i] = reserved[i][6] = true;
+      grid[6][i] = grid[i][6] = (i % 2 === 0) ? 1 : 0;
+    }
+    const safeText = unescape(encodeURIComponent(text));
+    const bytes = [0x40 | (safeText.length >> 4), ((safeText.length & 0x0f) << 4) | (safeText.charCodeAt(0) >> 4)];
+    for (let i = 0; i < safeText.length; i++) {
+      const c = safeText.charCodeAt(i), next = i + 1 < safeText.length ? safeText.charCodeAt(i + 1) : 0;
+      bytes.push(((c & 0x0f) << 4) | (next >> 4));
+    }
+    while (bytes.length < 70) bytes.push(bytes.length % 2 === 0 ? 0xec : 0x11);
+    let bitIdx = 0;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let row = 0; row < size; row++) {
+        for (let c = 0; c < 2; c++) {
+          const cc = col - c;
+          if (!reserved[row][cc]) {
+            const b = (bytes[Math.floor(bitIdx / 8) % bytes.length] >> (7 - (bitIdx % 8))) & 1;
+            grid[row][cc] = b ^ (((row + cc) % 2 === 0) ? 1 : 0);
+            bitIdx++;
+          }
+        }
+      }
+    }
+    let rects = '';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c]) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1" fill="#000"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 ${size + 4} ${size + 4}" style="width:100%; height:100%; display:block;"><rect width="100%" height="100%" fill="#fff"/>${rects}</svg>`;
+  }
+
   const origFetch = window.fetch;
   window.fetch = async function (...args) {
     const [url, options] = args;
@@ -323,8 +369,6 @@
       : '';
 
     const orderQrText = `Khan Super Shop | Name: ${customerName} | Phone: ${customerPhone} | Items: ${itemsSummary} | Total: Tk ${totalBill}`;
-    const shopQrImg = `https://qrserver.com{encodeURIComponent(shopUrl)}`;
-    const orderQrImg = `https://qrserver.com{encodeURIComponent(orderQrText)}`;
 
     const modal = document.createElement('div');
     modal.id = 'kss-invoice-modal';
@@ -332,8 +376,6 @@
 
     modal.innerHTML = `
       <div id="kss-invoice-print-area" style="background:#fff; max-width:440px; width:100%; padding:20px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.35); font-family:sans-serif; color:#111; border:1px solid #cbd5e1;">
-        
-        <!-- উপরের অংশ: বামে দোকানের তথ্য, ডানে দোকানের লিংকের QR কোড -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed #16a34a; padding-bottom:12px; margin-bottom:12px; gap:10px;">
           <div style="text-align:left;">
             <h2 style="margin:0 0 4px 0; color:#16a34a; font-size:20px;">খান সুপার শপ</h2>
@@ -344,19 +386,15 @@
             </div>
           </div>
           <div style="text-align:center; background:#f8fafc; padding:5px; border:1px solid #cbd5e1; border-radius:6px; flex-shrink:0;">
-            <img src="${shopQrImg}" alt="Shop QR" style="width:68px; height:68px; display:block; margin:0 auto;">
+            <div style="width:68px; height:68px; margin:0 auto;">${generateLocalQRSvg(shopUrl)}</div>
             <div style="font-size:8.5px; font-weight:bold; color:#166534; margin-top:2px;">Shop Link</div>
           </div>
         </div>
-
-        <!-- ক্রেতার তথ্য -->
         <div style="background:#f8fafc; padding:10px; border-radius:6px; font-size:12px; margin-bottom:12px; line-height:1.6; border:1px solid #e2e8f0; text-align:left;">
           <div><strong>👤 ক্রেতার নাম:</strong> ${customerName}</div>
           <div><strong>📱 মোবাইল:</strong> ${customerPhone}</div>
           <div><strong>🏠 ঠিকানা:</strong> ${customerAddr}</div>
         </div>
-
-        <!-- পণ্যের তালিকা (দর × পরিমাণ সহ) -->
         <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:12px;">
           <thead>
             <tr style="background:#16a34a; color:#fff;">
@@ -367,13 +405,9 @@
           </thead>
           <tbody>${itemsHTML}</tbody>
         </table>
-
-        <!-- সর্বমোট বিল -->
         <div style="text-align:right; font-size:16px; font-weight:bold; color:#dc2626; border-top:2px solid #e2e8f0; padding-top:8px; margin-bottom:14px;">
           সর্বমোট বিল: ৳${totalBill} টাকা
         </div>
-
-        <!-- নিচের অংশ: অর্ডার ডিটেইলস QR কোড -->
         <div style="display:flex; align-items:center; justify-content:space-between; background:#f0fdf4; border:1px dashed #16a34a; border-radius:8px; padding:10px; gap:12px;">
           <div style="text-align:left; font-size:11px; color:#166534; line-height:1.4;">
             <strong style="font-size:12px;">✅ অর্ডার ভেরিফিকেশন QR</strong><br>
@@ -381,11 +415,9 @@
             <span style="color:#475569; font-size:10px;">ধন্যবাদ, আবার আসবেন!</span>
           </div>
           <div style="background:#fff; padding:4px; border:1px solid #bbf7d0; border-radius:6px; flex-shrink:0;">
-            <img src="${orderQrImg}" alt="Order Details QR" style="width:78px; height:78px; display:block;">
+            <div style="width:78px; height:78px;">${generateLocalQRSvg(orderQrText)}</div>
           </div>
         </div>
-
-        <!-- প্রিন্ট ও বন্ধ বাটন -->
         <div class="no-print" style="display:flex; gap:8px; margin-top:15px;">
           <button type="button" onclick="window.print()" style="flex:1; background:#2563eb; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:13px;">🖨️ প্রিন্ট / PDF সেভ</button>
           <button type="button" onclick="document.getElementById('kss-invoice-modal').remove()" style="flex:1; background:#374151; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:13px;">বন্ধ করুন</button>
@@ -395,7 +427,6 @@
     document.body.appendChild(modal);
   }
 
-  // সব ফিচার চালু রাখা
   setInterval(() => {
     setupSearchAndWishlistBar();
     enhanceProductCards();
