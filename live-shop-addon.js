@@ -1,29 +1,16 @@
 (function() {
   const customStyle = document.createElement('style');
   customStyle.innerHTML = `
-    /* ১. ডানপাশের Shopping Cart এক জায়গায় স্থির (Sticky) রাখা */
-    .main-layout {
-      display: flex !important;
-      align-items: flex-start !important;
-      gap: 20px !important;
-    }
-    .products-container {
-      flex: 1 !important;
-      min-width: 0 !important;
-    }
+    /* মূল লেআউট পরিবর্তন না করে শুধু কার্ট স্টিকি রাখা */
     .cart-container {
       position: sticky !important;
       top: 15px !important;
-      max-height: calc(100vh - 30px) !important;
-      overflow-y: auto !important;
-      flex-shrink: 0 !important;
+      align-self: flex-start !important;
     }
     @media (max-width: 850px) {
-      .main-layout { flex-direction: column !important; }
-      .cart-container { position: static !important; max-height: none !important; width: 100% !important; }
+      .cart-container { position: static !important; }
     }
 
-    /* ২. হেডার ও ঘড়ি স্থির রাখা (Layout shift বন্ধ করা) */
     .kss-header-wrapper {
       display: flex !important; align-items: center !important; justify-content: space-between !important;
       max-width: 1150px !important; margin: 0 auto !important; padding: 10px 15px !important; gap: 15px !important; flex-wrap: wrap !important;
@@ -38,9 +25,8 @@
       margin-top: 4px; background: #1f6391; color: #fff; border: none; border-radius: 5px;
       padding: 3px 7px; font-size: 9.5px; font-weight: bold; cursor: pointer; width: 100%; display: block;
     }
-    #kssShareBtn:hover { background: #144566; }
     .kss-header-center { flex: 1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 6px !important; }
-    .kss-top-bar { display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; flex-wrap: wrap !important; min-height: 28px; }
+    .kss-top-bar { display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; flex-wrap: wrap !important; }
     #store-live-datetime {
       display: inline-block; background: rgba(0, 0, 0, 0.75); color: #ffd700; padding: 4px 12px;
       border-radius: 20px; font-size: 12px; font-weight: bold; font-family: monospace;
@@ -48,18 +34,9 @@
     }
     #kssLangBtn { background: #ffd700; color: #111; border: none; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .kss-float-wrap { position: fixed; right: 16px; bottom: 72px; display: flex; flex-direction: column; gap: 10px; z-index: 9999; }
-    .kss-float-btn { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .kss-float-btn { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 20px; }
     .kss-wa-btn { background: #25D366; }
     .kss-call-btn { background: #007bff; }
-
-    /* ৩. ডেলিভারি বার স্থির রাখা */
-    #kssFreeDelBox {
-      background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 8px 10px;
-      margin: 8px 0; font-size: 12px; color: #333; min-height: 44px; box-sizing: border-box;
-    }
-    #kssFreeDelText { line-height: 1.4; min-height: 18px; }
-    .kss-prog-bg { width: 100%; height: 7px; background: #e0e0e0; border-radius: 10px; overflow: hidden; margin-top: 6px; }
-    .kss-prog-fill { height: 100%; background: linear-gradient(90deg, #f39c12, #27ae60); width: 0%; transition: width 0.3s ease; }
   `;
   document.head.appendChild(customStyle);
 
@@ -150,7 +127,7 @@
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
-      if (!parent || parent.closest('script, style, #kssLangBtn, #kssFreeDelBox, #kssSavedBadge, .product-title, .prod-title')) continue;
+      if (!parent || parent.closest('script, style, #kssLangBtn, #kssSavedBadge, .product-title, .prod-title')) continue;
       let text = node.nodeValue;
       if (!text || !text.trim()) continue;
       let updated = text;
@@ -188,7 +165,6 @@
       window.KSS_LANG_MODE = window.KSS_LANG_MODE === 'bn' ? 'en' : 'bn';
       localStorage.setItem('kss_lang_fixed', window.KSS_LANG_MODE);
       enforceLanguage();
-      updateFreeDeliveryBar(true);
     });
 
     document.getElementById('kssShareBtn').addEventListener('click', async function() {
@@ -208,27 +184,31 @@
     const wrap = document.createElement('div');
     wrap.className = 'kss-float-wrap';
     wrap.innerHTML = `
-      <a href="https://wa.me{phone}" target="_blank" class="kss-float-btn kss-wa-btn" title="WhatsApp">💬</a>
+      <a href="https://wa.me${phone}" target="_blank" class="kss-float-btn kss-wa-btn" title="WhatsApp">💬</a>
       <a href="tel:+${phone}" class="kss-float-btn kss-call-btn" title="Call Now">📞</a>
     `;
     document.body.appendChild(wrap);
   }
 
-  /* ৪. সরাসরি আইডি ধরে ১০০% কার্যকর অটো-সেভ */
   function initAutoSaveCustomer() {
     const nameInp = document.getElementById('user-name');
     const phoneInp = document.getElementById('user-phone');
     const addrInp = document.getElementById('user-address');
     if (!nameInp || !phoneInp || !addrInp) return;
 
-    try {
-      const saved = JSON.parse(localStorage.getItem('kss_customer_info') || 'null');
-      if (saved) {
-        if (saved.name) nameInp.value = saved.name;
-        if (saved.phone) phoneInp.value = saved.phone;
-        if (saved.address) addrInp.value = saved.address;
-      }
-    } catch (e) {}
+    function fillSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('kss_customer_info') || 'null');
+        if (saved) {
+          if (saved.name && !nameInp.value) nameInp.value = saved.name;
+          if (saved.phone && !phoneInp.value) phoneInp.value = saved.phone;
+          if (saved.address && !addrInp.value) addrInp.value = saved.address;
+        }
+      } catch (e) {}
+    }
+
+    fillSaved();
+    setTimeout(fillSaved, 800);
 
     if (!nameInp.dataset.kssBound) {
       nameInp.dataset.kssBound = 'true';
@@ -260,48 +240,7 @@
     }
   }
 
-  /* ৫. লাফালাফি বন্ধ করে স্থির ডেলিভারি বার */
-  let lastDelState = '';
-  function updateFreeDeliveryBar(force = false) {
-    const totalEl = document.getElementById('total-price');
-    let currentTotal = 0;
-    if (totalEl) {
-      const bnToEn = totalEl.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-      const match = bnToEn.match(/(\d+(\.\d+)?)/);
-      if (match) currentTotal = parseFloat(match[1]) || 0;
-    }
-
-    const isEn = window.KSS_LANG_MODE === 'en';
-    const currentState = `${currentTotal}_${isEn}`;
-    if (!force && currentState === lastDelState && document.getElementById('kssFreeDelBox')) return;
-    lastDelState = currentState;
-
-    const totalContainer = document.querySelector('.total-amount');
-    let barBox = document.getElementById('kssFreeDelBox');
-    if (!barBox && totalContainer) {
-      barBox = document.createElement('div');
-      barBox.id = 'kssFreeDelBox';
-      barBox.innerHTML = `<div id="kssFreeDelText"></div><div class="kss-prog-bg"><div id="kssFreeDelFill" class="kss-prog-fill"></div></div>`;
-      totalContainer.insertAdjacentElement('afterend', barBox);
-    }
-    if (!barBox) return;
-
-    const targetAmount = 1000;
-    const percent = Math.min(100, Math.round((currentTotal / targetAmount) * 100));
-    const remaining = Math.max(0, targetAmount - currentTotal);
-
-    document.getElementById('kssFreeDelFill').style.width = percent + '%';
-    const textEl = document.getElementById('kssFreeDelText');
-    if (currentTotal >= targetAmount) {
-      textEl.innerHTML = isEn ? `🎉 <strong>Congrats!</strong> FREE Delivery unlocked!` : `🎉 <strong>অভিনন্দন!</strong> আপনি <strong>ফ্রি ডেলিভারি</strong> পেয়েছেন!`;
-      barBox.style.background = '#e8f8f5'; barBox.style.borderColor = '#27ae60';
-    } else {
-      textEl.innerHTML = isEn ? `🚚 Delivery: ৳30 | Add <strong>৳${remaining}</strong> for FREE Delivery!` : `🚚 ডেলিভারি চার্জ: ৳৩০ | আর <strong>৳${remaining}</strong> কিনলে <strong>ফ্রি ডেলিভারি!</strong>`;
-      barBox.style.background = '#fff8e1'; barBox.style.borderColor = '#ffe082';
-    }
-  }
-
-  function startClockAndSync() {
+  function startClock() {
     setInterval(() => {
       const clockEl = document.getElementById('store-live-datetime');
       if (clockEl) {
@@ -311,20 +250,14 @@
         clockEl.innerText = `📅 ${dateStr} | ⏰ ${timeStr}`;
       }
     }, 1000);
-
-    const totalEl = document.getElementById('total-price');
-    if (totalEl) {
-      new MutationObserver(() => updateFreeDeliveryBar(false)).observe(totalEl, { childList: true, characterData: true, subtree: true });
-    }
   }
 
   function init() {
     setupHeader();
     initFloatingContact();
     initAutoSaveCustomer();
-    updateFreeDeliveryBar(true);
     enforceLanguage();
-    startClockAndSync();
+    startClock();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
