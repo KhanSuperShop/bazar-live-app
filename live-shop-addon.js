@@ -1,7 +1,6 @@
 (function() {
   const customStyle = document.createElement('style');
   customStyle.innerHTML = `
-    /* মূল লেআউট পরিবর্তন না করে শুধু কার্ট স্টিকি রাখা */
     .cart-container {
       position: sticky !important;
       top: 15px !important;
@@ -10,7 +9,6 @@
     @media (max-width: 850px) {
       .cart-container { position: static !important; }
     }
-
     .kss-header-wrapper {
       display: flex !important; align-items: center !important; justify-content: space-between !important;
       max-width: 1150px !important; margin: 0 auto !important; padding: 10px 15px !important; gap: 15px !important; flex-wrap: wrap !important;
@@ -94,15 +92,47 @@
     }
     return `<svg viewBox="0 0 ${size + 4} ${size + 4}" xmlns="http://w3.org"><rect width="100%" height="100%" fill="#fff"/>${rects}</svg>`;
   }
+
+  /* ওয়েবসাইটের সাধারণ লেখাগুলোর বাংলা-ইংরেজি ডিকশনারি (লম্বা বাক্য আগে রাখা হয়েছে) */
   const DICTIONARY = [
-    ["খান সুপার শপ", "Khan Super Shop"], ["ডার্ক মোড", "Dark Mode"], ["লাইট মোড", "Light Mode"],
-    ["আমার অর্ডার", "My Orders"], ["আমাদের পণ্যসমূহ", "Our Products"], ["বাজারের থলি (Cart)", "Shopping Cart"],
-    ["আপনার থলি খালি আছে। পণ্য যোগ করুন।", "Your cart is empty. Add products."], ["সর্বমোট:", "Total:"],
-    ["টাকা", "Tk"], ["ডেলিভারি তথ্য", "Delivery Information"], ["আপনার নাম", "Your Name"],
-    ["মোবাইল নাম্বার", "Mobile Number"], ["পূর্ণাঙ্গ ঠিকানা", "Full Address"], ["অর্ডার সম্পন্ন করুন", "Complete Order"]
+    ["দোকান এখন খোলা (দ্রুত ডেলিভারি চলছে)", "Shop Open Now (Fast Delivery Available)"],
+    ["এখন বন্ধ (সকাল ৮টায় ডেলিভারি শুরু)", "Closed Now (Delivery starts at 8 AM)"],
+    ["আপনার থলি খালি আছে। পণ্য যোগ করুন।", "Your cart is empty. Add products."],
+    ["প্রোমো কোড / কুপন আছে?", "Have a Promo Code / Coupon?"],
+    ["পণ্য লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...", "Loading products, please wait..."],
+    ["অর্ডার সম্পন্ন করুন", "Complete Order"],
+    ["অর্ডার নিশ্চিত করুন", "Confirm Order"],
+    ["বাজারের থলি (Cart)", "Shopping Cart"],
+    ["আমাদের পণ্যসমূহ", "Our Products"],
+    ["ডেলিভারি তথ্য", "Delivery Information"],
+    ["ডেলিভারি চার্জ:", "Delivery Charge:"],
+    ["ডেলিভারিসহ মোট বিল:", "Grand Total (with Delivery):"],
+    ["অর্ডারে ফ্রি!", "Free on orders!"],
+    ["কিনলে ডেলিভারি ফ্রি!", "more for Free Delivery!"],
+    ["খান সুপার শপ", "Khan Super Shop"],
+    ["ডার্ক মোড", "Dark Mode"],
+    ["লাইট মোড", "Light Mode"],
+    ["আমার অর্ডার", "My Orders"],
+    ["সব পণ্য", "All Products"],
+    ["আপনার নাম", "Your Name"],
+    ["মোবাইল নাম্বার", "Mobile Number"],
+    ["মোবাইল নম্বর", "Mobile Number"],
+    ["পূর্ণাঙ্গ ঠিকানা", "Full Address"],
+    ["ডেলিভারি ঠিকানা", "Delivery Address"],
+    ["কার্টে যোগ করুন", "Add to Cart"],
+    ["থলিতে যোগ করুন", "Add to Cart"],
+    ["অফার শেষ:", "Offer ends:"],
+    ["স্টক শেষ", "Out of Stock"],
+    ["সর্বমোট:", "Total:"],
+    ["সর্বনিম্ন", "Min"],
+    ["টাকা", "Tk"],
+    ["ছাড়", "OFF"],
+    ["আরও", "Add"]
   ];
 
   const PLACEHOLDER_DICT = [
+    ["পণ্যের নাম লিখে খুঁজুন... (যেমন: চাল, তেল, চিনি)", "Search products by name... (e.g., Rice, Oil, Sugar)"],
+    ["কুপন কোড লিখুন...", "Enter coupon code..."],
     ["যেমন: মো: রহিম", "e.g., Md. Rahim"],
     ["যেমন: 017XXXXXXXX", "e.g., 017XXXXXXXX"],
     ["গ্রাম/রোড, থানা, জেলা উল্লেখ করুন", "Village/Road, Thana, District"]
@@ -113,28 +143,41 @@
   function enforceLanguage() {
     const lang = window.KSS_LANG_MODE;
     const btn = document.getElementById('kssLangBtn');
-    if (btn) btn.innerText = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
+    if (btn) {
+      const targetText = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
+      if (btn.innerText !== targetText) btn.innerText = targetText;
+    }
 
     document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
       const ph = el.getAttribute('placeholder');
+      let newPh = ph;
       PLACEHOLDER_DICT.forEach(([bn, en]) => {
-        if (lang === 'en' && ph.includes(bn)) el.setAttribute('placeholder', ph.replace(bn, en));
-        else if (lang === 'bn' && ph.includes(en)) el.setAttribute('placeholder', ph.replace(en, bn));
+        if (lang === 'en' && newPh.includes(bn)) newPh = newPh.split(bn).join(en);
+        else if (lang === 'bn' && newPh.includes(en)) newPh = newPh.split(en).join(bn);
       });
+      if (newPh !== ph) el.setAttribute('placeholder', newPh);
     });
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
-      if (!parent || parent.closest('script, style, #kssLangBtn, #kssSavedBadge, .product-title, .prod-title')) continue;
+      if (!parent) continue;
+
+      /* প্রোডাক্টের নাম (h3, h4) ও বিবরণ (p) অনুবাদ থেকে বাদ রাখা হলো যাতে যেমন লিখেছেন তেমনই থাকে */
+      if (parent.closest('script, style, #kssLangBtn, #kssSavedBadge, .product-card h3, .product-card h4, .product-card p, .product-title, .prod-title, .product-desc')) {
+        continue;
+      }
+
       let text = node.nodeValue;
       if (!text || !text.trim()) continue;
       let updated = text;
+
       DICTIONARY.forEach(([bn, en]) => {
         if (lang === 'en' && updated.includes(bn)) updated = updated.split(bn).join(en);
         else if (lang === 'bn' && updated.includes(en)) updated = updated.split(en).join(bn);
       });
+
       if (updated !== text) node.nodeValue = updated;
     }
   }
@@ -162,6 +205,7 @@
 
     document.getElementById('kssLangBtn').addEventListener('click', function(e) {
       e.preventDefault();
+      e.stopPropagation();
       window.KSS_LANG_MODE = window.KSS_LANG_MODE === 'bn' ? 'en' : 'bn';
       localStorage.setItem('kss_lang_fixed', window.KSS_LANG_MODE);
       enforceLanguage();
@@ -240,7 +284,7 @@
     }
   }
 
-  function startClock() {
+  function startClockAndLangSync() {
     setInterval(() => {
       const clockEl = document.getElementById('store-live-datetime');
       if (clockEl) {
@@ -250,6 +294,14 @@
         clockEl.innerText = `📅 ${dateStr} | ⏰ ${timeStr}`;
       }
     }, 1000);
+
+    /* নতুন কোনো প্রোডাক্ট বা কুপন লোড হলে শুধু ভাষাই সিঙ্ক করবে, কোনো ডম বক্স যোগ করবে না (তাই লাফালাফি হবে না) */
+    let langTimer;
+    const observer = new MutationObserver(() => {
+      clearTimeout(langTimer);
+      langTimer = setTimeout(enforceLanguage, 200);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   function init() {
@@ -257,7 +309,7 @@
     initFloatingContact();
     initAutoSaveCustomer();
     enforceLanguage();
-    startClock();
+    startClockAndLangSync();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
