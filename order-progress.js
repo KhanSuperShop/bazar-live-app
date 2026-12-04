@@ -79,3 +79,4 @@
             headerRow.insertAdjacentElement('afterend', wrapper);
         });
     }, 400);
+    })();
