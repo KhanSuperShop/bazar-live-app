@@ -1,140 +1,65 @@
 (function() {
   const customStyle = document.createElement('style');
   customStyle.innerHTML = `
-    .kss-header-wrapper {
+    /* ১. ডানপাশের Shopping Cart এক জায়গায় স্থির (Sticky) রাখা */
+    .main-layout {
       display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      max-width: 1150px !important;
-      margin: 0 auto !important;
-      padding: 10px 15px !important;
-      gap: 15px !important;
-      flex-wrap: wrap !important;
+      align-items: flex-start !important;
+      gap: 20px !important;
+    }
+    .products-container {
+      flex: 1 !important;
+      min-width: 0 !important;
+    }
+    .cart-container {
+      position: sticky !important;
+      top: 15px !important;
+      max-height: calc(100vh - 30px) !important;
+      overflow-y: auto !important;
+      flex-shrink: 0 !important;
+    }
+    @media (max-width: 850px) {
+      .main-layout { flex-direction: column !important; }
+      .cart-container { position: static !important; max-height: none !important; width: 100% !important; }
+    }
+
+    /* ২. হেডার ও ঘড়ি স্থির রাখা (Layout shift বন্ধ করা) */
+    .kss-header-wrapper {
+      display: flex !important; align-items: center !important; justify-content: space-between !important;
+      max-width: 1150px !important; margin: 0 auto !important; padding: 10px 15px !important; gap: 15px !important; flex-wrap: wrap !important;
     }
     .kss-qr-box {
-      background: #ffffff;
-      padding: 6px;
-      border-radius: 10px;
-      text-align: center;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
-      flex-shrink: 0;
-      border: 2px solid #ffd700;
+      background: #ffffff; padding: 6px; border-radius: 10px; text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25); flex-shrink: 0; border: 2px solid #ffd700;
     }
-    .kss-qr-box svg {
-      width: 78px !important;
-      height: 78px !important;
-      display: block;
-      margin: 0 auto;
-    }
-    .kss-qr-label {
-      font-size: 9.5px;
-      font-weight: bold;
-      color: #111;
-      margin-top: 3px;
-      line-height: 1.1;
-      font-family: Arial, sans-serif;
-    }
+    .kss-qr-box svg { width: 78px !important; height: 78px !important; display: block; margin: 0 auto; }
+    .kss-qr-label { font-size: 9.5px; font-weight: bold; color: #111; margin-top: 3px; line-height: 1.1; font-family: Arial, sans-serif; }
     #kssShareBtn {
-      margin-top: 4px;
-      background: #1f6391;
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      padding: 3px 7px;
-      font-size: 9.5px;
-      font-weight: bold;
-      cursor: pointer;
-      width: 100%;
-      display: block;
+      margin-top: 4px; background: #1f6391; color: #fff; border: none; border-radius: 5px;
+      padding: 3px 7px; font-size: 9.5px; font-weight: bold; cursor: pointer; width: 100%; display: block;
     }
     #kssShareBtn:hover { background: #144566; }
-    .kss-header-center {
-      flex: 1 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      text-align: center !important;
-      gap: 6px !important;
-    }
-    .kss-top-bar {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 8px !important;
-      flex-wrap: wrap !important;
-    }
+    .kss-header-center { flex: 1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 6px !important; }
+    .kss-top-bar { display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; flex-wrap: wrap !important; min-height: 28px; }
     #store-live-datetime {
-      display: inline-block;
-      background: rgba(0, 0, 0, 0.75);
-      color: #ffd700;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-      font-family: Arial, sans-serif;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: inline-block; background: rgba(0, 0, 0, 0.75); color: #ffd700; padding: 4px 12px;
+      border-radius: 20px; font-size: 12px; font-weight: bold; font-family: monospace;
+      border: 1px solid rgba(255, 255, 255, 0.25); min-width: 225px;
     }
-    #kssLangBtn {
-      background: #ffd700;
-      color: #111;
-      border: none;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .kss-float-wrap {
-      position: fixed;
-      right: 16px;
-      bottom: 72px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 9999;
-    }
-    .kss-float-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      text-decoration: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      transition: transform 0.2s;
-    }
-    .kss-float-btn:hover { transform: scale(1.1); }
+    #kssLangBtn { background: #ffd700; color: #111; border: none; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .kss-float-wrap { position: fixed; right: 16px; bottom: 72px; display: flex; flex-direction: column; gap: 10px; z-index: 9999; }
+    .kss-float-btn { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
     .kss-wa-btn { background: #25D366; }
     .kss-call-btn { background: #007bff; }
+
+    /* ৩. ডেলিভারি বার স্থির রাখা */
     #kssFreeDelBox {
-      background: #fff8e1;
-      border: 1px solid #ffe082;
-      border-radius: 6px;
-      padding: 7px 10px;
-      margin: 8px 0;
-      font-size: 12px;
-      color: #333;
+      background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 8px 10px;
+      margin: 8px 0; font-size: 12px; color: #333; min-height: 44px; box-sizing: border-box;
     }
-    .kss-prog-bg {
-      width: 100%;
-      height: 7px;
-      background: #e0e0e0;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-    .kss-prog-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #f39c12, #27ae60);
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-    @media (max-width: 650px) {
-      .kss-header-wrapper { justify-content: center !important; }
-    }
+    #kssFreeDelText { line-height: 1.4; min-height: 18px; }
+    .kss-prog-bg { width: 100%; height: 7px; background: #e0e0e0; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+    .kss-prog-fill { height: 100%; background: linear-gradient(90deg, #f39c12, #27ae60); width: 0%; transition: width 0.3s ease; }
   `;
   document.head.appendChild(customStyle);
 
@@ -142,44 +67,34 @@
     const size = 29;
     const grid = Array.from({ length: size }, () => Array(size).fill(0));
     const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
     function setFinder(r, c) {
       for (let i = -1; i <= 7; i++) {
         for (let j = -1; j <= 7; j++) {
           const rr = r + i, cc = c + j;
           if (rr >= 0 && rr < size && cc >= 0 && cc < size) {
             reserved[rr][cc] = true;
-            const out = i >= 0 && i <= 6 && j >= 0 && j <= 6 && (i === 0 || i === 6 || j === 0 || j === 6);
-            const inn = i >= 2 && i <= 4 && j >= 2 && j <= 4;
-            grid[rr][cc] = (out || inn) ? 1 : 0;
+            grid[rr][cc] = ((i >= 0 && i <= 6 && j >= 0 && j <= 6 && (i === 0 || i === 6 || j === 0 || j === 6)) || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) ? 1 : 0;
           }
         }
       }
     }
-    setFinder(0, 0);
-    setFinder(0, size - 7);
-    setFinder(size - 7, 0);
-
+    setFinder(0, 0); setFinder(0, size - 7); setFinder(size - 7, 0);
     for (let i = -2; i <= 2; i++) {
       for (let j = -2; j <= 2; j++) {
-        const rr = 22 + i, cc = 22 + j;
-        reserved[rr][cc] = true;
-        grid[rr][cc] = (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) ? 1 : 0;
+        reserved[22 + i][22 + j] = true;
+        grid[22 + i][22 + j] = (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) ? 1 : 0;
       }
     }
     for (let i = 8; i < size - 8; i++) {
       reserved[6][i] = reserved[i][6] = true;
       grid[6][i] = grid[i][6] = (i % 2 === 0) ? 1 : 0;
     }
-
     const bytes = [0x40 | (text.length >> 4), ((text.length & 0x0f) << 4) | (text.charCodeAt(0) >> 4)];
     for (let i = 0; i < text.length; i++) {
-      const c = text.charCodeAt(i);
-      const next = i + 1 < text.length ? text.charCodeAt(i + 1) : 0;
+      const c = text.charCodeAt(i), next = i + 1 < text.length ? text.charCodeAt(i + 1) : 0;
       bytes.push(((c & 0x0f) << 4) | (next >> 4));
     }
     while (bytes.length < 70) bytes.push(bytes.length % 2 === 0 ? 0xec : 0x11);
-
     let bitIdx = 0;
     for (let col = size - 1; col > 0; col -= 2) {
       if (col === 6) col--;
@@ -194,7 +109,6 @@
         }
       }
     }
-
     let rects = '';
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
@@ -204,54 +118,17 @@
     return `<svg viewBox="0 0 ${size + 4} ${size + 4}" xmlns="http://w3.org"><rect width="100%" height="100%" fill="#fff"/>${rects}</svg>`;
   }
   const DICTIONARY = [
-    ["খান সুপার শপ", "Khan Super Shop"],
-    ["ডার্ক মোড", "Dark Mode"],
-    ["লাইট মোড", "Light Mode"],
-    ["আমার অর্ডার", "My Orders"],
-    ["আমাদের পণ্যসমূহ", "Our Products"],
-    ["সব পণ্য", "All Products"],
-    ["চাল ও ডাল", "Rice & Lentils"],
-    ["তেল ও মসলা", "Oil & Spices"],
-    ["আটা, ময়দা ও সুজি", "Flour & Semolina"],
-    ["কাঁচাবাজার", "Fresh Vegetables"],
-    ["অন্যান্য", "Others"],
-    ["বাজারের থলি (Cart)", "Shopping Cart"],
-    ["প্রোমো কোড / কুপন আছে?", "Have a Promo Code / Coupon?"],
-    ["আপনার থলি খালি আছে। পণ্য যোগ করুন।", "Your cart is empty. Add products."],
-    ["সর্বমোট:", "Total:"],
-    ["টাকা", "Tk"],
-    ["ডেলিভারি তথ্য", "Delivery Information"],
-    ["আপনার নাম", "Your Name"],
-    ["মোবাইল নম্বর", "Mobile Number"],
-    ["মোবাইল নাম্বার", "Mobile Number"],
-    ["ডেলিভারি ঠিকানা", "Delivery Address"],
-    ["পূর্ণাঙ্গ ঠিকানা", "Full Address"],
-    ["অর্ডার নিশ্চিত করুন", "Confirm Order"],
-    ["অর্ডার সম্পন্ন করুন", "Complete Order"],
-    ["অর্ডার করুন", "Order Now"],
-    ["কার্টে যোগ করুন", "Add to Cart"],
-    ["থলিতে যোগ করুন", "Add to Cart"],
-    ["স্টক শেষ", "Out of Stock"],
-    ["অফার শেষ হতে বাকি:", "Offer ends in:"],
-    ["শেষ:", "Ends:"],
-    ["এখন বন্ধ (সকাল ৮টায় ডেলিভারি শুরু)", "Closed Now (Delivery starts at 8 AM)"],
-    ["এখন খোলা আছে", "Open Now"],
-    ["সর্বনিম্ন", "Min"],
-    ["ছাড়", "OFF"],
-    ["ডেলিভারিসহ মোট বিল:", "Grand Total (with Delivery):"],
-    ["ডেলিভারি চার্জ:", "Delivery Charge:"],
-    ["অর্ডারে ফ্রি!", "Free on orders!"],
-    ["কিনলে ডেলিভারি ফ্রি!", "more for Free Delivery!"],
-    ["আরও", "Add"]
+    ["খান সুপার শপ", "Khan Super Shop"], ["ডার্ক মোড", "Dark Mode"], ["লাইট মোড", "Light Mode"],
+    ["আমার অর্ডার", "My Orders"], ["আমাদের পণ্যসমূহ", "Our Products"], ["বাজারের থলি (Cart)", "Shopping Cart"],
+    ["আপনার থলি খালি আছে। পণ্য যোগ করুন।", "Your cart is empty. Add products."], ["সর্বমোট:", "Total:"],
+    ["টাকা", "Tk"], ["ডেলিভারি তথ্য", "Delivery Information"], ["আপনার নাম", "Your Name"],
+    ["মোবাইল নাম্বার", "Mobile Number"], ["পূর্ণাঙ্গ ঠিকানা", "Full Address"], ["অর্ডার সম্পন্ন করুন", "Complete Order"]
   ];
 
   const PLACEHOLDER_DICT = [
-    ["পণ্যের নাম লিখে খুঁজুন... (যেমন: চাল, তেল, চিনি)", "Search products by name... (e.g., Rice, Oil, Sugar)"],
-    ["কুপন কোড লিখুন...", "Enter coupon code..."],
     ["যেমন: মো: রহিম", "e.g., Md. Rahim"],
     ["যেমন: 017XXXXXXXX", "e.g., 017XXXXXXXX"],
-    ["গ্রাম/রোড, থানা, জেলা উল্লেখ করুন", "Village/Road, Thana, District"],
-    ["বাসা নং, রোড নং, এলাকা...", "House No, Road No, Area..."]
+    ["গ্রাম/রোড, থানা, জেলা উল্লেখ করুন", "Village/Road, Thana, District"]
   ];
 
   window.KSS_LANG_MODE = localStorage.getItem('kss_lang_fixed') || 'bn';
@@ -259,10 +136,7 @@
   function enforceLanguage() {
     const lang = window.KSS_LANG_MODE;
     const btn = document.getElementById('kssLangBtn');
-    if (btn) {
-      const targetLabel = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
-      if (btn.innerText !== targetLabel) btn.innerText = targetLabel;
-    }
+    if (btn) btn.innerText = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
 
     document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
       const ph = el.getAttribute('placeholder');
@@ -276,7 +150,7 @@
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
-      if (!parent || parent.closest('script, style, #kssLangBtn, #kssFreeDelBox, .product-title, .prod-title, [data-product-name]')) continue;
+      if (!parent || parent.closest('script, style, #kssLangBtn, #kssFreeDelBox, #kssSavedBadge, .product-title, .prod-title')) continue;
       let text = node.nodeValue;
       if (!text || !text.trim()) continue;
       let updated = text;
@@ -287,10 +161,10 @@
       if (updated !== text) node.nodeValue = updated;
     }
   }
+
   function setupHeader() {
     const header = document.querySelector('header');
     if (!header || document.querySelector('.kss-header-wrapper')) return;
-
     const shopUrl = window.location.href.split('#')[0].split('?')[0];
     const wrapper = document.createElement('div');
     wrapper.className = 'kss-header-wrapper';
@@ -301,33 +175,25 @@
 
     const centerBox = document.createElement('div');
     centerBox.className = 'kss-header-center';
-
     const topBar = document.createElement('div');
     topBar.className = 'kss-top-bar';
     topBar.innerHTML = `<span id="store-live-datetime">Loading...</span><button type="button" id="kssLangBtn">🌐 English</button>`;
     centerBox.appendChild(topBar);
+    while (header.firstChild) centerBox.appendChild(header.firstChild);
 
-    while (header.firstChild) {
-      centerBox.appendChild(header.firstChild);
-    }
-
-    wrapper.appendChild(qrBox);
-    wrapper.appendChild(centerBox);
-    header.appendChild(wrapper);
+    wrapper.appendChild(qrBox); wrapper.appendChild(centerBox); header.appendChild(wrapper);
 
     document.getElementById('kssLangBtn').addEventListener('click', function(e) {
       e.preventDefault();
-      e.stopPropagation();
       window.KSS_LANG_MODE = window.KSS_LANG_MODE === 'bn' ? 'en' : 'bn';
       localStorage.setItem('kss_lang_fixed', window.KSS_LANG_MODE);
       enforceLanguage();
-      updateFreeDeliveryBar();
+      updateFreeDeliveryBar(true);
     });
 
     document.getElementById('kssShareBtn').addEventListener('click', async function() {
-      const shareData = { title: 'Khan Super Shop', text: 'Order groceries online from Khan Super Shop:', url: shopUrl };
       if (navigator.share) {
-        try { await navigator.share(shareData); } catch (e) {}
+        try { await navigator.share({ title: 'Khan Super Shop', url: shopUrl }); } catch (e) {}
       } else {
         navigator.clipboard.writeText(shopUrl);
         this.innerText = '✅ Copied!';
@@ -339,88 +205,65 @@
   function initFloatingContact() {
     if (document.querySelector('.kss-float-wrap')) return;
     const phone = '8801717888666';
-    const waText = encodeURIComponent('আসসালামু আলাইকুম, খান সুপার শপ থেকে কিছু পণ্য অর্ডার করতে চাই।');
     const wrap = document.createElement('div');
     wrap.className = 'kss-float-wrap';
     wrap.innerHTML = `
-      <a href="https://wa.me{phone}?text=${waText}" target="_blank" class="kss-float-btn kss-wa-btn" title="WhatsApp">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.76.46 3.48 1.34 5l-1.42 5.18 5.31-1.39c1.47.8 3.12 1.22 4.77 1.22 5.52 0 10-4.48 10-10s-4.48-10-10-10zm5.82 14.13c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>
-      </a>
-      <a href="tel:+${phone}" class="kss-float-btn kss-call-btn" title="Call Now">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-      </a>
+      <a href="https://wa.me{phone}" target="_blank" class="kss-float-btn kss-wa-btn" title="WhatsApp">💬</a>
+      <a href="tel:+${phone}" class="kss-float-btn kss-call-btn" title="Call Now">📞</a>
     `;
     document.body.appendChild(wrap);
   }
 
-    function initAutoSaveCustomer() {
-    const inputs = Array.from(document.querySelectorAll('input[type="text"], input[type="tel"], input:not([type]), textarea'));
-    const nameInp = inputs.find(el => (el.placeholder || '').includes('Rahim') || (el.placeholder || '').includes('রহিম'));
-    const phoneInp = inputs.find(el => (el.placeholder || '').includes('017'));
-    const addrInp = inputs.find(el => el.tagName === 'TEXTAREA' || (el.placeholder || '').includes('ঠিকানা') || (el.placeholder || '').includes('Area') || (el.placeholder || '').includes('রোড') || (el.placeholder || '').includes('Road'));
+  /* ৪. সরাসরি আইডি ধরে ১০০% কার্যকর অটো-সেভ */
+  function initAutoSaveCustomer() {
+    const nameInp = document.getElementById('user-name');
+    const phoneInp = document.getElementById('user-phone');
+    const addrInp = document.getElementById('user-address');
+    if (!nameInp || !phoneInp || !addrInp) return;
 
-    if (!nameInp || !phoneInp || !addrInp || document.getElementById('kssSavedBadge')) return;
-
-    // মূল ওয়েবসাইটের স্টেট আপডেট করার জন্য নেটিভ ভ্যালু সেটার
-    function setNativeValue(el, value) {
-      const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
-      const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-      if (setter) {
-        setter.call(el, value);
-      } else {
-        el.value = value;
+    try {
+      const saved = JSON.parse(localStorage.getItem('kss_customer_info') || 'null');
+      if (saved) {
+        if (saved.name) nameInp.value = saved.name;
+        if (saved.phone) phoneInp.value = saved.phone;
+        if (saved.address) addrInp.value = saved.address;
       }
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (e) {}
+
+    if (!nameInp.dataset.kssBound) {
+      nameInp.dataset.kssBound = 'true';
+      const saveNow = () => {
+        localStorage.setItem('kss_customer_info', JSON.stringify({
+          name: nameInp.value.trim(),
+          phone: phoneInp.value.trim(),
+          address: addrInp.value.trim()
+        }));
+      };
+      [nameInp, phoneInp, addrInp].forEach(el => {
+        el.addEventListener('input', saveNow);
+        el.addEventListener('change', saveNow);
+      });
     }
 
-    // আগের সেভ করা তথ্য থাকলে অটো-ফিল করা
-    const saved = JSON.parse(localStorage.getItem('kss_customer_info') || 'null');
-    if (saved) {
-      if (saved.name && !nameInp.value) setNativeValue(nameInp, saved.name);
-      if (saved.phone && !phoneInp.value) setNativeValue(phoneInp, saved.phone);
-      if (saved.address && !addrInp.value) setNativeValue(addrInp, saved.address);
+    if (!document.getElementById('kssSavedBadge')) {
+      const badge = document.createElement('div');
+      badge.id = 'kssSavedBadge';
+      badge.style.cssText = 'font-size:11px; color:#0e6251; background:#e8f8f5; padding:5px 8px; border-radius:4px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border:1px solid #a3e4d7;';
+      badge.innerHTML = `<span>💾 তথ্য অটো-সেভ চালু আছে</span><button type="button" id="kssClearInfo" style="background:none; border:none; color:#c0392b; font-size:11px; cursor:pointer; text-decoration:underline; padding:0;">মুছুন</button>`;
+      const form = document.getElementById('delivery-form');
+      if (form) form.insertBefore(badge, form.firstChild);
+
+      document.getElementById('kssClearInfo').addEventListener('click', () => {
+        localStorage.removeItem('kss_customer_info');
+        nameInp.value = ''; phoneInp.value = ''; addrInp.value = '';
+      });
     }
-
-    // টাইপ করার সাথে সাথে সেভ হওয়া (খালি হলে আগের ডেটা মুছবে না)
-    const saveNow = () => {
-      const n = nameInp.value.trim();
-      const p = phoneInp.value.trim();
-      const a = addrInp.value.trim();
-      if (n || p || a) {
-        localStorage.setItem('kss_customer_info', JSON.stringify({ name: n, phone: p, address: a }));
-      }
-    };
-
-    [nameInp, phoneInp, addrInp].forEach(el => {
-      el.addEventListener('input', saveNow);
-      el.addEventListener('change', saveNow);
-    });
-
-    const badge = document.createElement('div');
-    badge.id = 'kssSavedBadge';
-    badge.style.cssText = 'font-size:11px; color:#0e6251; background:#e8f8f5; padding:4px 8px; border-radius:4px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border:1px solid #a3e4d7;';
-    badge.innerHTML = `<span>💾 তথ্য অটো-সেভ চালু আছে</span><button type="button" id="kssClearInfo" style="background:none; border:none; color:#c0392b; font-size:11px; cursor:pointer; text-decoration:underline; padding:0;">মুছুন</button>`;
-    nameInp.parentElement.insertBefore(badge, nameInp.previousElementSibling || nameInp);
-
-    document.getElementById('kssClearInfo').addEventListener('click', () => {
-      localStorage.removeItem('kss_customer_info');
-      setNativeValue(nameInp, '');
-      setNativeValue(phoneInp, '');
-      setNativeValue(addrInp, '');
-    });
   }
 
-  function updateFreeDeliveryBar() {
-    const delNote = Array.from(document.querySelectorAll('div, p, span')).find(el =>
-      el.children.length === 0 && el.innerText &&
-      (el.innerText.includes('অর্ডারে ফ্রি') || el.innerText.includes('ডেলিভারি ফ্রি') || el.innerText.includes('Free Delivery') || el.innerText.includes('Free on orders'))
-    );
-    if (!delNote) return;
-
-    const totalEl = Array.from(document.querySelectorAll('div, p, span, strong')).find(el =>
-      el.innerText && (el.innerText.startsWith('Total:') || el.innerText.startsWith('সর্বমোট:'))
-    );
+  /* ৫. লাফালাফি বন্ধ করে স্থির ডেলিভারি বার */
+  let lastDelState = '';
+  function updateFreeDeliveryBar(force = false) {
+    const totalEl = document.getElementById('total-price');
     let currentTotal = 0;
     if (totalEl) {
       const bnToEn = totalEl.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
@@ -428,56 +271,37 @@
       if (match) currentTotal = parseFloat(match[1]) || 0;
     }
 
-    const bnDigitsToEn = delNote.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-    const numMatches = bnDigitsToEn.match(/\d+/g);
-    let targetAmount = 1000;
-    if (numMatches && numMatches.length > 0) {
-      const lastNum = parseInt(numMatches[numMatches.length - 1], 10);
-      targetAmount = (delNote.innerText.includes('আরও') || delNote.innerText.includes('Add')) ? (currentTotal + lastNum) : lastNum;
-    }
+    const isEn = window.KSS_LANG_MODE === 'en';
+    const currentState = `${currentTotal}_${isEn}`;
+    if (!force && currentState === lastDelState && document.getElementById('kssFreeDelBox')) return;
+    lastDelState = currentState;
 
-    const parentBox = delNote.parentElement;
+    const totalContainer = document.querySelector('.total-amount');
     let barBox = document.getElementById('kssFreeDelBox');
-    if (!barBox && parentBox) {
+    if (!barBox && totalContainer) {
       barBox = document.createElement('div');
       barBox.id = 'kssFreeDelBox';
       barBox.innerHTML = `<div id="kssFreeDelText"></div><div class="kss-prog-bg"><div id="kssFreeDelFill" class="kss-prog-fill"></div></div>`;
-      parentBox.insertAdjacentElement('afterend', barBox);
+      totalContainer.insertAdjacentElement('afterend', barBox);
     }
     if (!barBox) return;
 
+    const targetAmount = 1000;
     const percent = Math.min(100, Math.round((currentTotal / targetAmount) * 100));
     const remaining = Math.max(0, targetAmount - currentTotal);
-    const isEn = window.KSS_LANG_MODE === 'en';
 
+    document.getElementById('kssFreeDelFill').style.width = percent + '%';
     const textEl = document.getElementById('kssFreeDelText');
-    const fillEl = document.getElementById('kssFreeDelFill');
-    if (fillEl) fillEl.style.width = percent + '%';
-
-    if (textEl) {
-      if (currentTotal >= targetAmount) {
-        textEl.innerHTML = isEn ? `🎉 <strong>Congrats!</strong> You unlocked <strong>FREE Delivery!</strong>` : `🎉 <strong>অভিনন্দন!</strong> আপনি <strong>ফ্রি ডেলিভারি</strong> পেয়েছেন!`;
-        barBox.style.background = '#e8f8f5'; barBox.style.borderColor = '#27ae60';
-      } else {
-        textEl.innerHTML = isEn ? `🚚 Add <strong>৳${remaining}</strong> more for <strong>FREE Delivery!</strong> (${percent}%)` : `🚚 আর মাত্র <strong>৳${remaining}</strong> টাকার পণ্য নিলে <strong>ফ্রি ডেলিভারি!</strong> (${percent}%)`;
-        barBox.style.background = '#fff8e1'; barBox.style.borderColor = '#ffe082';
-      }
+    if (currentTotal >= targetAmount) {
+      textEl.innerHTML = isEn ? `🎉 <strong>Congrats!</strong> FREE Delivery unlocked!` : `🎉 <strong>অভিনন্দন!</strong> আপনি <strong>ফ্রি ডেলিভারি</strong> পেয়েছেন!`;
+      barBox.style.background = '#e8f8f5'; barBox.style.borderColor = '#27ae60';
+    } else {
+      textEl.innerHTML = isEn ? `🚚 Delivery: ৳30 | Add <strong>৳${remaining}</strong> for FREE Delivery!` : `🚚 ডেলিভারি চার্জ: ৳৩০ | আর <strong>৳${remaining}</strong> কিনলে <strong>ফ্রি ডেলিভারি!</strong>`;
+      barBox.style.background = '#fff8e1'; barBox.style.borderColor = '#ffe082';
     }
   }
 
   function startClockAndSync() {
-    let isUpdating = false;
-
-    function safeRun() {
-      if (isUpdating) return;
-      isUpdating = true;
-      try {
-        if (window.KSS_LANG_MODE === 'en') enforceLanguage();
-        updateFreeDeliveryBar();
-      } finally {
-        setTimeout(() => { isUpdating = false; }, 100);
-      }
-    }
     setInterval(() => {
       const clockEl = document.getElementById('store-live-datetime');
       if (clockEl) {
@@ -488,29 +312,21 @@
       }
     }, 1000);
 
-    let langTimer;
-    const observer = new MutationObserver(() => {
-      if (isUpdating) return;
-      clearTimeout(langTimer);
-      langTimer = setTimeout(safeRun, 250);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const totalEl = document.getElementById('total-price');
+    if (totalEl) {
+      new MutationObserver(() => updateFreeDeliveryBar(false)).observe(totalEl, { childList: true, characterData: true, subtree: true });
+    }
   }
+
   function init() {
     setupHeader();
     initFloatingContact();
+    initAutoSaveCustomer();
+    updateFreeDeliveryBar(true);
     enforceLanguage();
     startClockAndSync();
-    setTimeout(() => {
-      initAutoSaveCustomer();
-      updateFreeDeliveryBar();
-      enforceLanguage();
-    }, 600);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
