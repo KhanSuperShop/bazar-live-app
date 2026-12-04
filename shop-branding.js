@@ -60,13 +60,16 @@
     let shopDeliveryCharge = 50;
     let shopFreeLimit = 1000;
 
-    function updateDeliveryUI() {
+        function updateDeliveryUI() {
         const totalEl = document.getElementById('total-price');
         if (!totalEl) return;
 
-        const subTotal = Number(totalEl.innerText) || 0;
-        let infoBox = document.getElementById('delivery-charge-info');
+        // বাংলা ও ইংরেজি উভয় সংখ্যা থেকে মোট টাকা বের করা
+        const bnToEn = totalEl.innerText.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+        const subTotal = Number(bnToEn.replace(/[^\d.]/g, '')) || 0;
+        const isEn = window.KSS_LANG_MODE === 'en';
 
+        let infoBox = document.getElementById('delivery-charge-info');
         if (!infoBox) {
             infoBox = document.createElement('div');
             infoBox.id = 'delivery-charge-info';
@@ -74,17 +77,28 @@
             totalEl.parentElement.insertAdjacentElement('afterend', infoBox);
         }
 
+        let newHTML = '';
         if (subTotal === 0) {
-            infoBox.innerHTML = `🚚 ডেলিভারি চার্জ: <b>৳${shopDeliveryCharge}</b> (৳${shopFreeLimit}+ অর্ডারে <b>ফ্রি!</b>)`;
+            newHTML = isEn
+                ? `🚚 Delivery Charge: <b>৳${shopDeliveryCharge}</b> (Free on <b>৳${shopFreeLimit}+</b> orders!)`
+                : `🚚 ডেলিভারি চার্জ: <b>৳${shopDeliveryCharge}</b> (৳${shopFreeLimit}+ অর্ডারে <b>ফ্রি!</b>)`;
         } else if (subTotal >= shopFreeLimit) {
-            infoBox.innerHTML = `🎉 অভিনন্দন! আপনি <b>ফ্রি ডেলিভারি</b> পেয়েছেন!<br>সর্বমোট পরিশোধযোগ্য: <b>৳${subTotal} টাকা</b>`;
+            newHTML = isEn
+                ? `🎉 Congrats! You got <b>FREE Delivery!</b><br>Total Payable: <b>৳${subTotal} Tk</b>`
+                : `🎉 অভিনন্দন! আপনি <b>ফ্রি ডেলিভারি</b> পেয়েছেন!<br>সর্বমোট পরিশোধযোগ্য: <b>৳${subTotal} টাকা</b>`;
         } else {
             const needMore = shopFreeLimit - subTotal;
             const grandTotal = subTotal + shopDeliveryCharge;
-            infoBox.innerHTML = `🚚 ডেলিভারি চার্জ: <b>৳${shopDeliveryCharge}</b> (আরও ৳${needMore} কিনলে ডেলিভারি ফ্রি!)<br>💰 <b>ডেলিভারিসহ মোট বিল: ৳${grandTotal} টাকা</b>`;
+            newHTML = isEn
+                ? `🚚 Delivery Charge: <b>৳${shopDeliveryCharge}</b> (Add ৳${needMore} more for Free Delivery!)<br>💰 <b>Grand Total (with Delivery): ৳${grandTotal} Tk</b>`
+                : `🚚 ডেলিভারি চার্জ: <b>৳${shopDeliveryCharge}</b> (আরও ৳${needMore} কিনলে ডেলিভারি ফ্রি!)<br>💰 <b>ডেলিভারিসহ মোট বিল: ৳${grandTotal} টাকা</b>`;
+        }
+
+        // লেখা আগের মতোই থাকলে আর নতুন করে বসাবে না (তাই আর কখনোই কাঁপবে না বা লাফাবে না)
+        if (infoBox.innerHTML !== newHTML) {
+            infoBox.innerHTML = newHTML;
         }
     }
-
     // ৩. স্টক আউট ও ডিসকাউন্ট ব্যাজ
     let outOfStockTitles = [];
     let discountProductsMap = {};
