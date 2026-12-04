@@ -35,6 +35,13 @@
     .kss-float-btn { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 20px; }
     .kss-wa-btn { background: #25D366; }
     .kss-call-btn { background: #007bff; }
+        /* ডেলিভারি বক্সের উচ্চতা স্থির রাখা যাতে ১ বা ২ লাইনে কখনোই না লাফায় */
+    div[style*="dashed"], div[style*="e8f5e9"], div[style*="f0fdf4"] {
+      min-height: 62px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+    }
   `;
   document.head.appendChild(customStyle);
 
@@ -296,13 +303,18 @@
     }, 1000);
 
     /* নতুন কোনো প্রোডাক্ট বা কুপন লোড হলে শুধু ভাষাই সিঙ্ক করবে, কোনো ডম বক্স যোগ করবে না (তাই লাফালাফি হবে না) */
-    let langTimer;
-    const observer = new MutationObserver(() => {
+        let isTranslating = false;
+        let langTimer;
+        const observer = new MutationObserver(() => {
+      if (isTranslating) return;
       clearTimeout(langTimer);
-      langTimer = setTimeout(enforceLanguage, 200);
+      langTimer = setTimeout(() => {
+        isTranslating = true;
+        enforceLanguage();
+        setTimeout(() => { isTranslating = false; }, 100);
+      }, 300);
     });
     observer.observe(document.body, { childList: true, subtree: true });
-  }
 
   function init() {
     setupHeader();
