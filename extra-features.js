@@ -265,7 +265,7 @@
     });
   }
 
-  // ৭. অর্ডার সাবমিট হলে পেমেন্ট তথ্য যুক্ত করা ও ইনভয়েস/রিসিট পপ-আপ দেখানো
+    // ৭. অর্ডার সাবমিট হলে পেমেন্ট তথ্য যুক্ত করা ও ইনভয়েস/রিসিট পপ-আপ দেখানো
   const origFetch = window.fetch;
   window.fetch = async function (...args) {
     const [url, options] = args;
@@ -294,12 +294,12 @@
 
     if (orderPayload && response.ok) {
       showToast('🎉 আপনার অর্ডার সফলভাবে সম্পন্ন হয়েছে!');
-      setTimeout(() => showOrderInvoice(orderPayload), 400);
+      setTimeout(() => showOrderInvoice(orderPayload), 300);
     }
     return response;
   };
 
-     function showOrderInvoice(order) {
+  function showOrderInvoice(order) {
     document.getElementById('kss-invoice-modal')?.remove();
     const dateStr = new Date().toLocaleString('bn-BD');
     const shopUrl = window.location.href.split('#')[0].split('?')[0];
@@ -328,10 +328,10 @@
 
     const modal = document.createElement('div');
     modal.id = 'kss-invoice-modal';
-    modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; z-index:99999; padding:15px; overflow-y:auto;';
+    modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; z-index:999999; padding:15px; overflow-y:auto;';
 
     modal.innerHTML = `
-      <div id="kss-invoice-print-area" style="background:#fff; max-width:440px; width:100%; padding:20px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:sans-serif; color:#111; border:1px solid #cbd5e1;">
+      <div id="kss-invoice-print-area" style="background:#fff; max-width:440px; width:100%; padding:20px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.35); font-family:sans-serif; color:#111; border:1px solid #cbd5e1;">
         
         <!-- উপরের অংশ: বামে দোকানের তথ্য, ডানে দোকানের লিংকের QR কোড -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed #16a34a; padding-bottom:12px; margin-bottom:12px; gap:10px;">
@@ -395,79 +395,6 @@
     document.body.appendChild(modal);
   }
 
-    // অর্ডারের বিস্তারিত তথ্য দিয়ে QR কোডের টেক্সট তৈরি
-    const orderQrText = `Khan Super Shop | Name: ${customerName} | Phone: ${customerPhone} | Items: ${itemsSummary} | Total: Tk ${totalBill}`;
-    const shopQrImg = `https://qrserver.com{encodeURIComponent(shopUrl)}`;
-    const orderQrImg = `https://qrserver.com{encodeURIComponent(orderQrText)}`;
-
-    const modal = document.createElement('div');
-    modal.id = 'kss-invoice-modal';
-    modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; z-index:99999; padding:15px; overflow-y:auto;';
-
-    modal.innerHTML = `
-      <div id="kss-invoice-print-area" style="background:#fff; max-width:440px; width:100%; padding:20px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:sans-serif; color:#111; border:1px solid #cbd5e1;">
-        
-        <!-- উপরের অংশ: বামে দোকানের তথ্য, ডানে দোকানের লিংকের QR কোড -->
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed #16a34a; padding-bottom:12px; margin-bottom:12px; gap:10px;">
-          <div style="text-align:left;">
-            <h2 style="margin:0 0 4px 0; color:#16a34a; font-size:20px;">খান সুপার শপ</h2>
-            <div style="font-size:11px; color:#334155; line-height:1.4;">
-              📍 5, Amtola Road, Jhalokathi<br>
-              📞 +8801717888666<br>
-              🕒 তারিখ: ${dateStr}
-            </div>
-          </div>
-          <div style="text-align:center; background:#f8fafc; padding:5px; border:1px solid #cbd5e1; border-radius:6px; flex-shrink:0;">
-            <img src="${shopQrImg}" alt="Shop QR" style="width:68px; height:68px; display:block; margin:0 auto;">
-            <div style="font-size:8.5px; font-weight:bold; color:#166534; margin-top:2px;">Shop Link</div>
-          </div>
-        </div>
-
-        <!-- ক্রেতার তথ্য -->
-        <div style="background:#f8fafc; padding:10px; border-radius:6px; font-size:12px; margin-bottom:12px; line-height:1.6; border:1px solid #e2e8f0; text-align:left;">
-          <div><strong>👤 ক্রেতার নাম:</strong> ${customerName}</div>
-          <div><strong>📱 মোবাইল:</strong> ${customerPhone}</div>
-          <div><strong>🏠 ঠিকানা:</strong> ${customerAddr}</div>
-        </div>
-
-        <!-- পণ্যের তালিকা -->
-        <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:12px;">
-          <thead>
-            <tr style="background:#16a34a; color:#fff;">
-              <th style="padding:7px 6px; text-align:left;">পণ্যের নাম</th>
-              <th style="padding:7px 6px; text-align:center;">পরিমাণ</th>
-              <th style="padding:7px 6px; text-align:right;">মূল্য</th>
-            </tr>
-          </thead>
-          <tbody>${itemsHTML}</tbody>
-        </table>
-
-        <!-- সর্বমোট বিল -->
-        <div style="text-align:right; font-size:16px; font-weight:bold; color:#dc2626; border-top:2px solid #e2e8f0; padding-top:8px; margin-bottom:14px;">
-          সর্বমোট বিল: ৳${totalBill} টাকা
-        </div>
-
-        <!-- নিচের অংশ: অর্ডার ডিটেইলস QR কোড -->
-        <div style="display:flex; align-items:center; justify-content:space-between; background:#f0fdf4; border:1px dashed #16a34a; border-radius:8px; padding:10px; gap:12px;">
-          <div style="text-align:left; font-size:11px; color:#166534; line-height:1.4;">
-            <strong style="font-size:12px;">✅ অর্ডার ভেরিফিকেশন QR</strong><br>
-            অর্ডারের বিস্তারিত তথ্য (ক্রেতা, পণ্য ও বিল) দেখতে ডানপাশের QR কোডটি স্ক্যান করুন।<br>
-            <span style="color:#475569; font-size:10px;">ধন্যবাদ, আবার আসবেন!</span>
-          </div>
-          <div style="background:#fff; padding:4px; border:1px solid #bbf7d0; border-radius:6px; flex-shrink:0;">
-            <img src="${orderQrImg}" alt="Order Details QR" style="width:78px; height:78px; display:block;">
-          </div>
-        </div>
-
-        <!-- প্রিন্ট ও বন্ধ বাটন (প্রিন্টে দেখাবে না) -->
-        <div class="no-print" style="display:flex; gap:8px; margin-top:15px;">
-          <button type="button" onclick="window.print()" style="flex:1; background:#2563eb; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:13px;">🖨️ প্রিন্ট / PDF সেভ</button>
-          <button type="button" onclick="document.getElementById('kss-invoice-modal').remove()" style="flex:1; background:#374151; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:13px;">বন্ধ করুন</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-  }
   // সব ফিচার চালু রাখা
   setInterval(() => {
     setupSearchAndWishlistBar();
