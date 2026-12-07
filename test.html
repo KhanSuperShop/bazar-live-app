@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>খান সুপার শপ - হোম পেজ</title>
-    <link rel="stylesheet" href="https://github.io">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
     <header>
         <div class="logo">খান সুপার শপ</div>
     </header>
@@ -24,7 +23,6 @@
             <div class="cart-container">
                 <h2>বাজারের থলি (Cart)</h2>
                 <p id="cart-status">আপনার থলি খালি আছে। পণ্য যোগ করুন।</p>
-                
                 <div class="total-amount">
                     <strong>সর্বমোট:</strong> <span id="total-price">০</span> টাকা
                 </div>
@@ -33,20 +31,17 @@
                 <form id="delivery-form">
                     <label>আপনার নাম *</label>
                     <input type="text" id="user-name" placeholder="যেমন: মো: রহিম" required>
-
                     <label>মোবাইল নাম্বার *</label>
                     <input type="text" id="user-phone" placeholder="যেমন: 017XXXXXXXX" required>
-
                     <label>পূর্ণাঙ্গ ঠিকানা *</label>
                     <textarea id="user-address" placeholder="গ্রাম/রোড, থানা, জেলা উল্লেখ করুন" required></textarea>
-                    
                     <button type="submit" class="submit-btn">অর্ডার সম্পন্ন করুন</button>
                 </form>
             </div>
         </div>
     </main>
 
-    <script src="https://jsdelivr.net"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
