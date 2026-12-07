@@ -124,7 +124,7 @@ document.getElementById('delivery-form')?.addEventListener('submit', async (e) =
 // PART 2: শপ ব্র্যান্ডিং, ডেলিভারি চার্জ, ডিসকাউন্ট ব্যাজ, ক্যাটাগরি ও ডার্ক মোড
 // =========================================================================
 (function() {
-    const SB_URL = 'https://supabase.co'; 
+    const SB_URL = 'https://kuecacvhadqzywvkmauo.supabase.co'; 
     const SB_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
 
     async function applyShopSettings() {
@@ -497,7 +497,7 @@ document.getElementById('delivery-form')?.addEventListener('submit', async (e) =
 // PART 3: কুপন সিস্টেম, অফার ম্যানেজার, প্রোডাক্ট অফার টাইমার, অটো-এক্সপায়ার ও অর্ডার প্রগ্রেস বার
 // =========================================================================
 (function () {
-    const SB_URL = 'https://supabase.co';
+    const SB_URL = 'https://kuecacvhadqzywvkmauo.supabase.co';
     const SB_KEY = 'sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI';
     let activeCouponData = null;
     const originalFetch = window.fetch;
@@ -739,7 +739,7 @@ document.getElementById('delivery-form')?.addEventListener('submit', async (e) =
 // PART 4A: অর্ডার এডিট ও বাতিল পপ-আপ সিস্টেম
 // =========================================================================
 (function () {
-    const URL = "https://supabase.co";
+    const URL = "https://kuecacvhadqzywvkmauo.supabase.co";
     const KEY = "sb_publishable_ijrPXf2ssOl-5usaMmSNgw_VNpkJkpI";
     const headers = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
 
