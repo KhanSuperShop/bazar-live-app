@@ -1236,3 +1236,221 @@ document.getElementById('delivery-form')?.addEventListener('submit', async (e) =
         setupPaymentMethods();
     }, 700);
 })();
+// =========================================================================
+// ৭. হেডার QR কোড, লাইভ তারিখ-সময় এবং বাংলা/ইংরেজি ভাষা পরিবর্তন মোড
+// =========================================================================
+(function () {
+    const headerStyle = document.createElement('style');
+    headerStyle.innerHTML = '.kss-header-wrapper { display: flex !important; align-items: center !important; justify-content: space-between !important; max-width: 1150px !important; margin: 0 auto !important; padding: 6px 15px !important; gap: 15px !important; flex-wrap: wrap !important; }'
+        + '.kss-qr-box { background: #ffffff; padding: 6px; border-radius: 10px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.25); flex-shrink: 0; border: 2px solid #ffd700; }'
+        + '.kss-qr-box svg { width: 72px !important; height: 72px !important; display: block; margin: 0 auto; }'
+        + '.kss-qr-label { font-size: 9.5px; font-weight: bold; color: #111; margin-top: 3px; line-height: 1.1; font-family: Arial, sans-serif; }'
+        + '#kssShareBtn { margin-top: 4px; background: #1f6391; color: #fff; border: none; border-radius: 5px; padding: 3px 7px; font-size: 9.5px; font-weight: bold; cursor: pointer; width: 100%; display: block; }'
+        + '.kss-header-center { flex: 1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 6px !important; }'
+        + '.kss-top-bar { display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; flex-wrap: wrap !important; }'
+        + '#store-live-datetime { display: inline-block; background: rgba(0, 0, 0, 0.75); color: #ffd700; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; font-family: monospace; border: 1px solid rgba(255, 255, 255, 0.25); min-width: 215px; }'
+        + '#kssLangBtn { background: #ffd700; color: #111; border: none; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }';
+    document.head.appendChild(headerStyle);
+
+    function createHeaderQRSvg(text) {
+        const size = 29;
+        const grid = Array.from({ length: size }, () => Array(size).fill(0));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+        function setFinder(r, c) {
+            for (let i = -1; i <= 7; i++) {
+                for (let j = -1; j <= 7; j++) {
+                    const rr = r + i, cc = c + j;
+                    if (rr >= 0 && rr < size && cc >= 0 && cc < size) {
+                        reserved[rr][cc] = true;
+                        grid[rr][cc] = ((i >= 0 && i <= 6 && j >= 0 && j <= 6 && (i === 0 || i === 6 || j === 0 || j === 6)) || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) ? 1 : 0;
+                    }
+                }
+            }
+        }
+        setFinder(0, 0); setFinder(0, size - 7); setFinder(size - 7, 0);
+        for (let i = -2; i <= 2; i++) {
+            for (let j = -2; j <= 2; j++) {
+                reserved[22 + i][22 + j] = true;
+                grid[22 + i][22 + j] = (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) ? 1 : 0;
+            }
+        }
+        for (let i = 8; i < size - 8; i++) {
+            reserved[6][i] = reserved[i][6] = true;
+            grid[6][i] = grid[i][6] = (i % 2 === 0) ? 1 : 0;
+        }
+        const bytes = [0x40 | (text.length >> 4), ((text.length & 0x0f) << 4) | (text.charCodeAt(0) >> 4)];
+        for (let i = 0; i < text.length; i++) {
+            const c = text.charCodeAt(i), next = i + 1 < text.length ? text.charCodeAt(i + 1) : 0;
+            bytes.push(((c & 0x0f) << 4) | (next >> 4));
+        }
+        while (bytes.length < 70) bytes.push(bytes.length % 2 === 0 ? 0xec : 0x11);
+        let bitIdx = 0;
+        for (let col = size - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            for (let row = 0; row < size; row++) {
+                for (let c = 0; c < 2; c++) {
+                    const cc = col - c;
+                    if (!reserved[row][cc]) {
+                        const b = (bytes[Math.floor(bitIdx / 8) % bytes.length] >> (7 - (bitIdx % 8))) & 1;
+                        grid[row][cc] = b ^ (((row + cc) % 2 === 0) ? 1 : 0);
+                        bitIdx++;
+                    }
+                }
+            }
+        }
+        let rects = '';
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (grid[r][c]) rects += '<rect x="' + (c + 2) + '" y="' + (r + 2) + '" width="1" height="1" fill="#000"/>';
+            }
+        }
+        return '<svg viewBox="0 0 ' + (size + 4) + ' ' + (size + 4) + '" xmlns="http://w3.org"><rect width="100%" height="100%" fill="#fff"/>' + rects + '</svg>';
+    }
+
+    const DICTIONARY = [
+        ["দোকান এখন খোলা (দ্রুত ডেলিভারি চলছে)", "Shop Open Now (Fast Delivery Available)"],
+        ["এখন বন্ধ (সকাল ৮টায় ডেলিভারি শুরু)", "Closed Now (Delivery starts at 8 AM)"],
+        ["আপনার থলি খালি আছে। পণ্য যোগ করুন।", "Your cart is empty. Add products."],
+        ["প্রোমো কোড / কুপন আছে?", "Have a Promo Code / Coupon?"],
+        ["পণ্য লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...", "Loading products, please wait..."],
+        ["অর্ডার সম্পন্ন করুন", "Complete Order"],
+        ["বাজারের থলি (Cart)", "Shopping Cart"],
+        ["আমাদের পণ্যসমূহ", "Our Products"],
+        ["ডেলিভারি তথ্য", "Delivery Information"],
+        ["ডেলিভারি চার্জ:", "Delivery Charge:"],
+        ["ডেলিভারিসহ মোট বিল:", "Grand Total (with Delivery):"],
+        ["অর্ডারে ফ্রি!", "Free on orders!"],
+        ["কিনলে ডেলিভারি ফ্রি!", "more for Free Delivery!"],
+        ["খান সুপার শপ", "Khan Super Shop"],
+        ["ডার্ক মোড", "Dark Mode"],
+        ["লাইট মোড", "Light Mode"],
+        ["আমার অর্ডার", "My Orders"],
+        ["সব পণ্য", "All Products"],
+        ["চাল ও ডাল", "Rice & Pulses"],
+        ["তেল ও মসলা", "Oil & Spices"],
+        ["আটা, ময়দা ও সুজি", "Flour & Semolina"],
+        ["কাঁচাবাজার", "Fresh Vegetables"],
+        ["অন্যান্য", "Others"],
+        ["পছন্দের তালিকা", "Wishlist"],
+        ["তথ্য অটো-সেভ চালু আছে", "Auto-save Info Active"],
+        ["মুছুন", "Clear"],
+        ["আপনার নাম", "Your Name"],
+        ["মোবাইল নাম্বার", "Mobile Number"],
+        ["পূর্ণাঙ্গ ঠিকানা", "Full Address"],
+        ["কার্টে যোগ করুন", "Add to Cart"],
+        ["অফার শেষ:", "Offer ends:"],
+        ["স্টক শেষ", "Out of Stock"],
+        ["সর্বমোট:", "Total:"],
+        ["সর্বনিম্ন", "Min"],
+        ["টাকা", "Tk"],
+        ["ছাড়", "OFF"],
+        ["আরও", "Add"]
+    ];
+
+    const PLACEHOLDER_DICT = [
+        ["পণ্যের নাম লিখে খুঁজুন... (যেমন: চাল, ডাল, তেল, আলু)", "Search products by name... (e.g., Rice, Oil, Sugar)"],
+        ["কুপন কোড লিখুন...", "Enter coupon code..."],
+        ["যেমন: মো: রহিম", "e.g., Md. Rahim"],
+        ["যেমন: 017XXXXXXXX", "e.g., 017XXXXXXXX"],
+        ["গ্রাম/রোড, থানা, জেলা উল্লেখ করুন", "Village/Road, Thana, District"]
+    ];
+
+    window.KSS_LANG_MODE = localStorage.getItem('kss_lang_fixed') || 'bn';
+
+    function enforceLanguage() {
+        const lang = window.KSS_LANG_MODE;
+        const btn = document.getElementById('kssLangBtn');
+        if (btn) {
+            const targetText = lang === 'bn' ? '🌐 English' : '🌐 বাংলা';
+            if (btn.innerText !== targetText) btn.innerText = targetText;
+        }
+
+        document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+            const ph = el.getAttribute('placeholder');
+            let newPh = ph;
+            PLACEHOLDER_DICT.forEach(([bn, en]) => {
+                if (lang === 'en' && newPh.includes(bn)) newPh = newPh.split(bn).join(en);
+                else if (lang === 'bn' && newPh.includes(en)) newPh = newPh.split(en).join(bn);
+            });
+            if (newPh !== ph) el.setAttribute('placeholder', newPh);
+        });
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        let node;
+        while ((node = walker.nextNode())) {
+            const parent = node.parentElement;
+            if (!parent || parent.closest('script, style, #kssLangBtn, .product-card h3, .product-card p')) continue;
+            let text = node.nodeValue;
+            if (!text || !text.trim()) continue;
+            let updated = text;
+
+            DICTIONARY.forEach(([bn, en]) => {
+                if (lang === 'en' && updated.includes(bn)) updated = updated.split(bn).join(en);
+                else if (lang === 'bn' && updated.includes(en)) updated = updated.split(en).join(bn);
+            });
+            if (updated !== text) node.nodeValue = updated;
+        }
+    }
+
+    function setupHeaderBrandingBar() {
+        const header = document.querySelector('header');
+        if (!header || document.getElementById('kss-header-wrapper')) return;
+
+        const existingChildren = Array.from(header.childNodes);
+        const wrapper = document.createElement('div');
+        wrapper.id = 'kss-header-wrapper';
+        wrapper.className = 'kss-header-wrapper';
+
+        const shopUrl = window.location.href.split('#')[0].split('?')[0];
+        const qrBox = document.createElement('div');
+        qrBox.className = 'kss-qr-box';
+        qrBox.innerHTML = createHeaderQRSvg(shopUrl)
+            + '<div class="kss-qr-label">Scan to Visit Shop</div>'
+            + '<button type="button" id="kssShareBtn">🔗 Share Link</button>';
+
+        const centerBox = document.createElement('div');
+        centerBox.className = 'kss-header-center';
+        existingChildren.forEach(child => centerBox.appendChild(child));
+
+        const topBar = document.createElement('div');
+        topBar.className = 'kss-top-bar';
+        topBar.innerHTML = '<div id="store-live-datetime">🕒 সময় লোড হচ্ছে...</div>'
+            + '<button type="button" id="kssLangBtn">' + (window.KSS_LANG_MODE === 'bn' ? '🌐 English' : '🌐 বাংলা') + '</button>';
+
+        centerBox.appendChild(topBar);
+        wrapper.appendChild(qrBox);
+        wrapper.appendChild(centerBox);
+        header.appendChild(wrapper);
+
+        document.getElementById('kssLangBtn').onclick = () => {
+            window.KSS_LANG_MODE = window.KSS_LANG_MODE === 'bn' ? 'en' : 'bn';
+            localStorage.setItem('kss_lang_fixed', window.KSS_LANG_MODE);
+            enforceLanguage();
+        };
+
+        document.getElementById('kssShareBtn').onclick = async () => {
+            if (navigator.share) {
+                try { await navigator.share({ title: 'খান সুপার শপ', url: shopUrl }); } catch (e) {}
+            } else {
+                navigator.clipboard?.writeText(shopUrl);
+                alert('দোকানের লিংক কপি হয়েছে: ' + shopUrl);
+            }
+        };
+
+        setInterval(() => {
+            const dtEl = document.getElementById('store-live-datetime');
+            if (dtEl) {
+                const now = new Date();
+                const locale = window.KSS_LANG_MODE === 'bn' ? 'bn-BD' : 'en-US';
+                const datePart = now.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+                const timePart = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                dtEl.innerText = '📅 ' + datePart + ' | 🕒 ' + timePart;
+            }
+        }, 1000);
+    }
+
+    setInterval(() => {
+        setupHeaderBrandingBar();
+        enforceLanguage();
+    }, 600);
+})();
