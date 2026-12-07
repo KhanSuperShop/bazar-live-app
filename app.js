@@ -1442,8 +1442,8 @@ document.getElementById('delivery-form')?.addEventListener('submit', async (e) =
             if (dtEl) {
                 const now = new Date();
                 const locale = window.KSS_LANG_MODE === 'bn' ? 'bn-BD' : 'en-US';
-                const datePart = now.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-                const timePart = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const datePart = now.toLocaleDateString(locale, { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' });
+                const timePart = now.toLocaleTimeString(locale, { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 dtEl.innerText = '📅 ' + datePart + ' | 🕒 ' + timePart;
             }
         }, 1000);
